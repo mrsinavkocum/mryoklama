@@ -117,7 +117,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-lg font-extrabold tracking-tight leading-tight text-amber-300">MR CAFE &amp; LOUNGE</h1>
-            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white/15 border border-white/20 text-white">v9.9 Özel Ders WA</span>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white/15 border border-white/20 text-white">v10.0 PIN & Entegre</span>
           </div>
           <div class="flex items-center gap-2 text-xs text-indigo-100 mt-0.5 flex-wrap">
             <span>Etüt Takip</span>
@@ -1421,7 +1421,7 @@
 
         return {
           deskCount: 52, fontScale: 1, qrBaseUrl: 'https://mr-etut-takip.web.app',
-          soundEnabled: true, darkMode: false, examTitle: 'YKS 2027', examDate: '2027-06-19', adminPin: '', pinLocked: false, waitlist: [],
+          soundEnabled: true, darkMode: false, examTitle: 'YKS 2027', examDate: '2027-06-19', adminPin: '', pinLocked: false, lockFinanceTabs: true, waitlist: [],
           students, activeSessions: {}, sessions, pendingRequests: [],
           announcements: [{ id: 'a1', type: 'Motivasyon', target: 'all', days: 7, text: 'Küçük adımlar büyük sonuç getirir. Hedefine odaklan! 📚', createdAt: now }],
           templates: { ...DEFAULT_TEMPLATES },
@@ -1447,6 +1447,8 @@
         appId: "1:64454617422:web:36a72e66d55d365b51561f"
       };
       let fbDocRef = null;
+      let fbAccountingRef = null;
+      const PIN_SESSION_KEY = 'mr_etut_pin_unlocked_v1';
       let isApplyingRemote = false;
       let cloudPushTimer = null;
       let seenPendingIds = null;
@@ -1479,6 +1481,7 @@
           if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
           const db = firebase.firestore();
           fbDocRef = db.collection('mr_etut_live').doc('state');
+          fbAccountingRef = db.collection('mr_etut_live').doc('accounting_summary');
 
           fbDocRef.onSnapshot(snap => {
             if (!snap.exists) {
@@ -1524,12 +1527,98 @@
         }
       }
 
+      function buildAccountingSnapshot() {
+        const entries = [];
+        let examCollected = 0, examPending = 0;
+        (state.exams || []).forEach(ex => {
+          (ex.participants || []).forEach(p => {
+            const fee = Number(p.fee) || 0;
+            if (p.paid) examCollected += fee; else examPending += fee;
+            entries.push({
+              id: `ex_${ex.id}_${p.id}`,
+              category: 'deneme',
+              subType: ex.type || 'TYT',
+              title: ex.title || 'Deneme',
+              date: ex.date || '',
+              person: p.name || '',
+              amount: fee,
+              paidAmount: p.paid ? fee : 0,
+              remaining: p.paid ? 0 : fee,
+              direction: 'income',
+              status: p.paid ? 'paid' : 'pending'
+            });
+          });
+        });
+        let plRev = 0, plCol = 0, tchTot = 0, tchPaid = 0;
+        (state.privateLessons || []).forEach(l => {
+          if (l.status === 'cancelled') return;
+          const sf = Number(l.stuFee) || 0, sp = Math.min(sf, Math.max(0, Number(l.stuPaidAmount) || 0));
+          const tf = Number(l.teacherFee) || 0, tp = Math.min(tf, Math.max(0, Number(l.teacherPaidAmount) || 0));
+          plRev += sf; plCol += sp; tchTot += tf; tchPaid += tp;
+          entries.push({
+            id: `pl_in_${l.id}`,
+            category: 'ozel_ders_gelir',
+            subType: l.subject || '',
+            title: `${l.subject || 'Özel Ders'} (${l.teacherName || ''})`,
+            date: l.date || '',
+            time: l.time || '',
+            hours: Number(l.durationHours) || 1,
+            person: l.studentName || '',
+            amount: sf,
+            paidAmount: sp,
+            remaining: Math.max(0, sf - sp),
+            direction: 'income',
+            lessonStatus: l.status || 'done',
+            status: sp >= sf && sf > 0 ? 'paid' : (sp > 0 ? 'partial' : 'pending')
+          });
+          if (tf > 0) {
+            entries.push({
+              id: `pl_out_${l.id}`,
+              category: 'ozel_ders_hakedis',
+              subType: l.subject || '',
+              title: `${l.subject || 'Özel Ders'} · ${l.studentName || ''}`,
+              date: l.date || '',
+              time: l.time || '',
+              hours: Number(l.durationHours) || 1,
+              person: l.teacherName || '',
+              amount: tf,
+              paidAmount: tp,
+              remaining: Math.max(0, tf - tp),
+              direction: 'expense',
+              lessonStatus: l.status || 'done',
+              status: tp >= tf ? 'paid' : (tp > 0 ? 'partial' : 'pending')
+            });
+          }
+        });
+        return {
+          schemaVersion: '1.0',
+          source: 'mr_etut_yoklama',
+          updatedAt: Date.now(),
+          totals: {
+            examCollected,
+            examPending,
+            privateLessonRevenue: plRev,
+            privateLessonCollected: plCol,
+            privateLessonPending: Math.max(0, plRev - plCol),
+            teacherPayableTotal: tchTot,
+            teacherPaid: tchPaid,
+            teacherPending: Math.max(0, tchTot - tchPaid),
+            privateLessonNetProfit: plRev - tchTot
+          },
+          entries
+        };
+      }
+
       function saveState() {
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
         if (fbDocRef && !isApplyingRemote) {
           clearTimeout(cloudPushTimer);
           cloudPushTimer = setTimeout(() => {
-            fbDocRef.set({ ...state, _updatedAt: Date.now() }).catch(() => setCloudStatus(false, 'Senk. Bekliyor'));
+            const ts = Date.now();
+            fbDocRef.set({ ...state, _updatedAt: ts }).catch(() => setCloudStatus(false, 'Senk. Bekliyor'));
+            if (fbAccountingRef) {
+              fbAccountingRef.set(buildAccountingSnapshot()).catch(() => {});
+            }
           }, 350);
         }
       }
@@ -1688,32 +1777,124 @@
         return state.sessions.filter(s => s.studentId === stuId && s.date >= cut).reduce((sum, s) => sum + (s.netMin || 0), 0);
       }
 
+      function isDeviceUnlocked() {
+        if (!state.adminPin) return true;
+        try { return sessionStorage.getItem(PIN_SESSION_KEY) === state.adminPin; } catch (e) { return false; }
+      }
+      function isTabPinProtected(tab) {
+        if (tab !== 'denemeler' && tab !== 'ozelders') return false;
+        return !!(state.adminPin && state.lockFinanceTabs !== false && !isDeviceUnlocked());
+      }
       function requireUnlocked() {
-        if (!state.pinLocked) return true;
+        if (!state.adminPin || isDeviceUnlocked()) return true;
         showToast('Önce Yönetici PIN kilidini açın.', 'warn');
         openPinPromptModal();
         return false;
       }
-      function openPinPromptModal() {
-        openModal('Yönetici PIN Kilidi', `
-          <form id="pinForm" class="space-y-3">
-            <p class="text-xs text-slate-600">${state.pinLocked ? 'Kilidi açmak için PIN girin:' : 'Silme ve düzenlemeyi kilitlemek için PIN belirleyin:'}</p>
-            <input id="pinInput" type="password" maxlength="8" required placeholder="PIN" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-center text-lg tracking-widest font-bold" />
-            <div class="flex justify-end gap-2">
-              <button type="button" id="pinCancel" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-semibold">İptal</button>
-              <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">${state.pinLocked ? 'Kilidi Aç' : 'Kilitle'}</button>
+      function openPinPromptModal(onUnlock = null) {
+        const hasPin = !!String(state.adminPin || '').trim();
+        const unlocked = isDeviceUnlocked();
+
+        if (!hasPin) {
+          openModal('Yönetici PIN Oluştur', `
+            <form id="pinSetupForm" class="space-y-3">
+              <p class="text-xs text-slate-600"><b>Denemeler</b> ve <b>Özel Ders</b> sekmelerini korumak için bir PIN belirleyin:</p>
+              <input id="pinNewInput" type="password" inputmode="numeric" maxlength="8" required placeholder="4–6 haneli PIN" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-center text-lg tracking-widest font-bold" />
+              <label class="flex items-center gap-2 text-xs text-slate-700 font-semibold cursor-pointer">
+                <input id="pinLockFinChk" type="checkbox" checked class="rounded border-slate-300 text-indigo-600" />
+                Denemeler ve Özel Ders sekmelerini PIN ile kilitle
+              </label>
+              <div class="flex justify-end gap-2">
+                <button type="button" id="pinCancel" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-semibold">İptal</button>
+                <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">Kaydet ve Kilitle</button>
+              </div>
+            </form>`, 'max-w-xs');
+          document.getElementById('pinCancel').addEventListener('click', closeModal);
+          document.getElementById('pinSetupForm').addEventListener('submit', e => {
+            e.preventDefault();
+            const val = document.getElementById('pinNewInput').value.trim();
+            if (val.length < 4) return showToast('PIN en az 4 karakter olmalı.', 'error');
+            state.adminPin = val;
+            state.lockFinanceTabs = document.getElementById('pinLockFinChk').checked;
+            state.pinLocked = true;
+            try { sessionStorage.setItem(PIN_SESSION_KEY, val); } catch (er) {}
+            saveState(); closeModal(); renderAll(); showToast('Yönetici PIN kaydedildi. Diğer cihazlar kilitli.');
+          });
+          return;
+        }
+
+        if (!unlocked) {
+          openModal('Yönetici PIN Kilidi', `
+            <form id="pinUnlockForm" class="space-y-3">
+              <p class="text-xs text-slate-600">Bu cihazda kilidi açmak için yönetici PIN girin:</p>
+              <input id="pinInput" type="password" inputmode="numeric" maxlength="8" required autofocus placeholder="PIN" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-center text-lg tracking-widest font-bold" />
+              <div class="text-[10px] text-slate-400 text-center">Açılış sadece bu cihaz için geçerlidir.</div>
+              <div class="flex justify-end gap-2">
+                <button type="button" id="pinCancel" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-semibold">İptal</button>
+                <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">Kilidi Aç</button>
+              </div>
+            </form>`, 'max-w-xs');
+          document.getElementById('pinCancel').addEventListener('click', closeModal);
+          document.getElementById('pinUnlockForm').addEventListener('submit', e => {
+            e.preventDefault();
+            const val = document.getElementById('pinInput').value.trim();
+            if (val === state.adminPin) {
+              try { sessionStorage.setItem(PIN_SESSION_KEY, val); } catch (er) {}
+              closeModal(); renderAll(); showToast('Kilit bu cihazda açıldı.');
+              if (typeof onUnlock === 'function') onUnlock();
+            } else {
+              showToast('Hatalı PIN!', 'error');
+            }
+          });
+          return;
+        }
+
+        // Unlocked admin management modal
+        openModal('PIN Yönetimi', `
+          <div class="space-y-3">
+            <div class="rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-2 text-xs text-emerald-800 font-semibold">Bu cihazda yönetici kilidi açık.</div>
+            <label class="flex items-center gap-2 text-xs text-slate-700 font-semibold cursor-pointer">
+              <input id="pinToggleFinTabs" type="checkbox" ${state.lockFinanceTabs !== false ? 'checked' : ''} class="rounded border-slate-300 text-indigo-600" />
+              Denemeler ve Özel Ders sekmelerini PIN ile koru
+            </label>
+            <div class="flex flex-col gap-2">
+              <button type="button" id="pinLockNowBtn" class="w-full px-3 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">Bu Cihazı Şimdi Kilitle</button>
+              <form id="pinChangeForm" class="space-y-2 pt-2 border-t border-slate-200">
+                <div class="text-[11px] font-bold text-slate-600">PIN Değiştir</div>
+                <input id="pinOldInp" type="password" inputmode="numeric" maxlength="8" required placeholder="Mevcut PIN" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-xs" />
+                <input id="pinNewInp" type="password" inputmode="numeric" maxlength="8" required placeholder="Yeni PIN (en az 4 hane)" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-xs" />
+                <button type="submit" class="w-full px-3 py-1.5 rounded-xl bg-slate-800 text-white text-xs font-bold">Yeni PIN Kaydet</button>
+              </form>
+              <button type="button" id="pinRemoveBtn" class="w-full px-3 py-1.5 rounded-xl bg-rose-50 text-rose-700 text-xs font-bold">PIN Korumasını Tamamen Kaldır</button>
             </div>
-          </form>`, 'max-w-xs');
-        document.getElementById('pinCancel').addEventListener('click', closeModal);
-        document.getElementById('pinForm').addEventListener('submit', e => {
+          </div>`, 'max-w-xs');
+        document.getElementById('pinToggleFinTabs').addEventListener('change', e => {
+          state.lockFinanceTabs = e.target.checked; saveState(); renderAll();
+          showToast(state.lockFinanceTabs ? 'Sekme kilidi açıldı.' : 'Sekme kilidi kapatıldı.');
+        });
+        document.getElementById('pinLockNowBtn').addEventListener('click', () => {
+          try { sessionStorage.removeItem(PIN_SESSION_KEY); } catch (er) {}
+          closeModal();
+          if (currentTab === 'denemeler' || currentTab === 'ozelders') switchTab('masalar');
+          else renderAll();
+          showToast('Bu cihaz kilitlendi.', 'info');
+        });
+        document.getElementById('pinChangeForm').addEventListener('submit', e => {
           e.preventDefault();
-          const val = document.getElementById('pinInput').value.trim();
-          if (state.pinLocked) {
-            if (val === state.adminPin) { state.pinLocked = false; saveState(); closeModal(); renderAll(); showToast('Kilit açıldı.'); }
-            else showToast('Hatalı PIN!', 'error');
-          } else {
-            state.adminPin = val; state.pinLocked = true; saveState(); closeModal(); renderAll(); showToast('PIN ile kilitlendi.', 'info');
-          }
+          const oldV = document.getElementById('pinOldInp').value.trim();
+          const newV = document.getElementById('pinNewInp').value.trim();
+          if (oldV !== state.adminPin) return showToast('Mevcut PIN hatalı!', 'error');
+          if (newV.length < 4) return showToast('Yeni PIN en az 4 karakter olmalı.', 'error');
+          state.adminPin = newV;
+          try { sessionStorage.setItem(PIN_SESSION_KEY, newV); } catch (er) {}
+          saveState(); closeModal(); renderAll(); showToast('PIN güncellendi. Diğer cihazlar yeniden PIN ister.');
+        });
+        document.getElementById('pinRemoveBtn').addEventListener('click', () => {
+          openConfirmModal('PIN Kaldır', 'Tüm cihazlarda PIN koruması kaldırılacak.', 'Kaldır', () => {
+            state.adminPin = ''; state.pinLocked = false;
+            try { sessionStorage.removeItem(PIN_SESSION_KEY); } catch (er) {}
+            saveState(); renderAll(); showToast('PIN koruması kaldırıldı.');
+          });
         });
       }
 
@@ -3735,6 +3916,10 @@
       }
 
       function switchTab(tab) {
+        if (isTabPinProtected(tab)) {
+          openPinPromptModal(() => switchTab(tab));
+          return;
+        }
         currentTab = tab;
         document.querySelectorAll('main > section').forEach(sec => sec.classList.add('hidden'));
         document.getElementById('tab-' + tab)?.classList.remove('hidden');
@@ -3755,7 +3940,14 @@
         document.documentElement.style.setProperty('--font-scale', String(state.fontScale || 1));
         document.getElementById('navTotalRecords').textContent = `${state.students.length} öğrenci · ${state.sessions.length} kayıt`;
         document.getElementById('btnSoundToggle').innerHTML = `<i data-lucide="${state.soundEnabled?'volume-2':'volume-x'}" class="w-4 h-4"></i>`;
-        document.getElementById('btnPinToggle').innerHTML = `<i data-lucide="${state.pinLocked?'lock':'unlock'}" class="w-4 h-4"></i>`;
+        const _isLockedHere = !!(state.adminPin && !isDeviceUnlocked());
+        document.getElementById('btnPinToggle').innerHTML = `<i data-lucide="${_isLockedHere?'lock':'unlock'}" class="w-4 h-4"></i>`;
+        if (isTabPinProtected(currentTab)) {
+          currentTab = 'masalar';
+          document.querySelectorAll('main > section').forEach(sec => sec.classList.add('hidden'));
+          document.getElementById('tab-masalar')?.classList.remove('hidden');
+          document.querySelectorAll('#mainTabs .tab-pill').forEach(b => b.classList.toggle('active', b.getAttribute('data-tab') === 'masalar'));
+        }
         document.body.classList.toggle('dark-mode', !!state.darkMode);
         document.getElementById('btnDarkMode').innerHTML = `<i data-lucide="${state.darkMode?'sun':'moon'}" class="w-4 h-4"></i>`;
         const edays = daysUntil(state.examDate);
