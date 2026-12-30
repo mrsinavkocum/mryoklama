@@ -117,7 +117,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-lg font-extrabold tracking-tight leading-tight text-amber-300">MR CAFE &amp; LOUNGE</h1>
-            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white/15 border border-white/20 text-white">v9.5 Evrensel QR</span>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white/15 border border-white/20 text-white">v9.6 Deneme Muhasebe</span>
           </div>
           <div class="flex items-center gap-2 text-xs text-indigo-100 mt-0.5 flex-wrap">
             <span>Etüt Takip</span>
@@ -438,74 +438,139 @@
       </div>
     </section>
 
-    <!-- ==================== 3.5 DENEMELER (TYT / AYT ÜCRETLİ TAKİP) ==================== -->
+    <!-- ==================== 3.5 DENEMELER (TYT / AYT ÜCRETLİ TAKİP & MUHASEBE) ==================== -->
     <section id="tab-denemeler" class="hidden space-y-4">
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div class="card-soft rounded-2xl p-3.5 border-l-4 border-l-indigo-500">
-          <div class="text-xs font-medium text-slate-500">Katılımcı (Seçili)</div>
-          <div id="exKpiCount" class="text-2xl font-extrabold text-indigo-700 tabular-nums mt-0.5">0</div>
+      <div class="card-soft rounded-2xl p-1.5 inline-flex items-center gap-1 flex-wrap">
+        <button type="button" data-exsub="list" class="exsub-btn active px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-indigo-600 text-white">Deneme Listesi</button>
+        <button type="button" data-exsub="muhasebe" class="exsub-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:bg-slate-100">Öğrenci Muhasebe / Borç</button>
+      </div>
+
+      <div id="exsub-list" class="space-y-4">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="card-soft rounded-2xl p-3.5 border-l-4 border-l-indigo-500">
+            <div class="text-xs font-medium text-slate-500">Katılımcı (Seçili)</div>
+            <div id="exKpiCount" class="text-2xl font-extrabold text-indigo-700 tabular-nums mt-0.5">0</div>
+          </div>
+          <div class="card-soft rounded-2xl p-3.5 border-l-4 border-l-emerald-500">
+            <div class="text-xs font-medium text-slate-500">Ödeyen</div>
+            <div id="exKpiPaid" class="text-2xl font-extrabold text-emerald-600 tabular-nums mt-0.5">0</div>
+          </div>
+          <div class="card-soft rounded-2xl p-3.5 border-l-4 border-l-amber-500">
+            <div class="text-xs font-medium text-slate-500">Ödeme Bekleyen</div>
+            <div id="exKpiUnpaid" class="text-2xl font-extrabold text-amber-600 tabular-nums mt-0.5">0</div>
+          </div>
+          <div class="card-soft rounded-2xl p-3.5 border-l-4 border-l-purple-500">
+            <div class="text-xs font-medium text-slate-500">Toplanan Ücret</div>
+            <div id="exKpiTotal" class="text-xl font-extrabold text-purple-700 tabular-nums mt-1">0 ₺</div>
+          </div>
         </div>
-        <div class="card-soft rounded-2xl p-3.5 border-l-4 border-l-emerald-500">
-          <div class="text-xs font-medium text-slate-500">Ödeyen</div>
-          <div id="exKpiPaid" class="text-2xl font-extrabold text-emerald-600 tabular-nums mt-0.5">0</div>
-        </div>
-        <div class="card-soft rounded-2xl p-3.5 border-l-4 border-l-amber-500">
-          <div class="text-xs font-medium text-slate-500">Ödeme Bekleyen</div>
-          <div id="exKpiUnpaid" class="text-2xl font-extrabold text-amber-600 tabular-nums mt-0.5">0</div>
-        </div>
-        <div class="card-soft rounded-2xl p-3.5 border-l-4 border-l-purple-500">
-          <div class="text-xs font-medium text-slate-500">Toplanan Ücret</div>
-          <div id="exKpiTotal" class="text-xl font-extrabold text-purple-700 tabular-nums mt-1">0 ₺</div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="card-soft rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-sm font-bold text-slate-900">Hafta Sonu Denemeleri</h3>
+              <button type="button" id="btnNewExam" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">+ Yeni Deneme</button>
+            </div>
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-1" id="examTypeFilterPills">
+                <button type="button" data-extype="ALL" class="extype-pill px-2.5 py-1 rounded-lg text-[11px] font-bold bg-indigo-600 text-white">Tümü</button>
+                <button type="button" data-extype="TYT" class="extype-pill px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-600">TYT</button>
+                <button type="button" data-extype="AYT" class="extype-pill px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-600">AYT</button>
+                <button type="button" data-extype="LGS" class="extype-pill px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-600">LGS</button>
+              </div>
+              <select id="examSortSelect" class="px-2 py-1 rounded-lg border border-slate-300 text-[11px] font-semibold bg-white text-slate-700">
+                <option value="date">Tarihe göre</option>
+                <option value="name">Ada göre (1, 2, 10...)</option>
+              </select>
+            </div>
+            <div id="examCardsList" class="space-y-2 max-h-[60vh] overflow-y-auto"></div>
+          </div>
+
+          <div class="lg:col-span-2 card-soft rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div>
+                <h3 id="selectedExamTitle" class="text-base font-bold text-slate-900">Bir deneme seçin</h3>
+                <div id="selectedExamMeta" class="text-xs text-slate-500"></div>
+              </div>
+              <button type="button" id="btnExportExamCsv" class="hidden px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Excel (CSV) İndir</button>
+            </div>
+
+            <form id="examParticipantForm" class="hidden grid grid-cols-1 sm:grid-cols-4 gap-2 items-end bg-slate-50 border border-slate-200 rounded-xl p-3">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Öğrenci Adı *</label>
+                <input id="epName" list="epStuList" required placeholder="Seç veya yaz..." class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white" />
+                <datalist id="epStuList"></datalist>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Telefon</label>
+                <input id="epPhone" type="tel" placeholder="05xx..." class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Ücret (₺)</label>
+                <input id="epFee" type="number" min="0" value="150" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white" />
+              </div>
+              <button type="submit" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">+ Katılımcı Ekle</button>
+            </form>
+
+            <div class="overflow-x-auto border border-slate-200 rounded-2xl">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-slate-50 text-slate-500 border-b border-slate-200 uppercase">
+                  <tr>
+                    <th class="py-2 px-3">Öğrenci</th>
+                    <th class="py-2 px-3">Telefon</th>
+                    <th class="py-2 px-3">Ücret</th>
+                    <th class="py-2 px-3">Durum</th>
+                    <th class="py-2 px-3 text-right">İşlem</th>
+                  </tr>
+                </thead>
+                <tbody id="examParticipantsBody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
         </div>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div class="card-soft rounded-2xl p-4 space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <h3 class="text-sm font-bold text-slate-900">Hafta Sonu Denemeleri</h3>
-            <button type="button" id="btnNewExam" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">+ Yeni Deneme</button>
+      <div id="exsub-muhasebe" class="hidden space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="card-soft rounded-2xl p-3.5 border-l-4 border-l-emerald-500">
+            <div class="text-xs font-medium text-slate-500">Toplam Tahsilat</div>
+            <div id="exAccTotalPaid" class="text-2xl font-extrabold text-emerald-600 tabular-nums mt-0.5">0 ₺</div>
           </div>
-          <div id="examCardsList" class="space-y-2 max-h-[60vh] overflow-y-auto"></div>
+          <div class="card-soft rounded-2xl p-3.5 border-l-4 border-l-rose-500">
+            <div class="text-xs font-medium text-slate-500">Toplam Kalan Alacak</div>
+            <div id="exAccTotalDebt" class="text-2xl font-extrabold text-rose-600 tabular-nums mt-0.5">0 ₺</div>
+          </div>
+          <div class="card-soft rounded-2xl p-3.5 border-l-4 border-l-indigo-500">
+            <div class="text-xs font-medium text-slate-500">Borçlu Öğrenci</div>
+            <div id="exAccDebtorsCount" class="text-2xl font-extrabold text-indigo-700 tabular-nums mt-0.5">0</div>
+          </div>
         </div>
 
-        <div class="lg:col-span-2 card-soft rounded-2xl p-4 space-y-3">
+        <div class="card-soft rounded-2xl p-4 space-y-3">
           <div class="flex items-center justify-between gap-2 flex-wrap">
-            <div>
-              <h3 id="selectedExamTitle" class="text-base font-bold text-slate-900">Bir deneme seçin</h3>
-              <div id="selectedExamMeta" class="text-xs text-slate-500"></div>
+            <div class="flex items-center gap-2 flex-wrap flex-1 min-w-[200px]">
+              <input id="exAccSearch" type="text" placeholder="Öğrenci ara..." class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs bg-white w-full sm:w-56" />
+              <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer select-none">
+                <input id="exAccOnlyDebt" type="checkbox" checked class="rounded border-slate-300 text-indigo-600" />
+                Sadece Borçlular
+              </label>
             </div>
-            <button type="button" id="btnExportExamCsv" class="hidden px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Excel (CSV) İndir</button>
+            <button type="button" id="btnExportExamDebtCsv" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Muhasebe CSV İndir</button>
           </div>
-
-          <form id="examParticipantForm" class="hidden grid grid-cols-1 sm:grid-cols-4 gap-2 items-end bg-slate-50 border border-slate-200 rounded-xl p-3">
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Öğrenci Adı *</label>
-              <input id="epName" list="epStuList" required placeholder="Seç veya yaz..." class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white" />
-              <datalist id="epStuList"></datalist>
-            </div>
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Telefon</label>
-              <input id="epPhone" type="tel" placeholder="05xx..." class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Ücret (₺)</label>
-              <input id="epFee" type="number" min="0" value="150" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white" />
-            </div>
-            <button type="submit" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">+ Katılımcı Ekle</button>
-          </form>
 
           <div class="overflow-x-auto border border-slate-200 rounded-2xl">
             <table class="w-full text-left text-xs">
               <thead class="bg-slate-50 text-slate-500 border-b border-slate-200 uppercase">
                 <tr>
-                  <th class="py-2 px-3">Öğrenci</th>
-                  <th class="py-2 px-3">Telefon</th>
-                  <th class="py-2 px-3">Ücret</th>
-                  <th class="py-2 px-3">Durum</th>
-                  <th class="py-2 px-3 text-right">İşlem</th>
+                  <th class="py-2.5 px-3">Öğrenci</th>
+                  <th class="py-2.5 px-3 text-center">Girdiği</th>
+                  <th class="py-2.5 px-3 text-center">Ödenen</th>
+                  <th class="py-2.5 px-3 text-center">Kalan</th>
+                  <th class="py-2.5 px-3 text-right">Kalan Borç</th>
+                  <th class="py-2.5 px-3 text-right">İşlem</th>
                 </tr>
               </thead>
-              <tbody id="examParticipantsBody" class="divide-y divide-slate-100"></tbody>
+              <tbody id="examDebtTableBody" class="divide-y divide-slate-100"></tbody>
             </table>
           </div>
         </div>
@@ -1350,8 +1415,18 @@
         if (!isNaN(dpInit) && dpInit >= 1 && dpInit <= 80) studentKioskDesk = dpInit;
         else if (sp.get('ogrenci') === '1') studentLauncherMode = true;
       } catch (e) {}
+      function sanitizeQrUrl(raw) {
+        let s = String(raw || '').trim();
+        const mdMatch = s.match(/\]\((https?:\/\/[^)\s]+)\)/i);
+        if (mdMatch) s = mdMatch[1];
+        else {
+          const urlMatch = s.match(/(https?:\/\/[^\s\]]+)/i);
+          if (urlMatch) s = urlMatch[1];
+        }
+        return s.replace(/\/+$/, '');
+      }
       function getEffectiveQrBaseUrl() {
-        const saved = (state.qrBaseUrl || '').trim().replace(/\/+$/, '');
+        const saved = sanitizeQrUrl(state.qrBaseUrl);
         const isPlaceholder = !saved || saved === 'https://mr-etut-takip.web.app';
         const loc = window.location;
         if (isPlaceholder && loc && loc.protocol === 'https:' && !loc.hostname.includes('googleusercontent') && !loc.hostname.includes('canva')) {
@@ -1370,6 +1445,11 @@
       let tvScrollTimer = null;
       let tvScrollDir = 1;
       let selectedExamId = null;
+      let examSubTab = 'list';
+      let examTypeFilter = 'ALL';
+      let examSortMode = 'date';
+      let examAccOnlyDebt = true;
+      let examAccSearch = '';
       let audioCtx = null;
 
       function playChime() {
@@ -2563,12 +2643,231 @@
         });
       }
 
-      function renderDenemeler() {
-        if (!selectedExamId && state.exams.length) selectedExamId = state.exams[0].id;
-        if (selectedExamId && !state.exams.some(x => x.id === selectedExamId)) selectedExamId = state.exams[0]?.id || null;
+      function sortExamsList(list, mode) {
+        const arr = list.slice();
+        if (mode === 'name') {
+          arr.sort((a, b) => String(a.title || '').localeCompare(String(b.title || ''), 'tr', { numeric: true, sensitivity: 'base' }));
+        } else {
+          arr.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')) || String(b.title || '').localeCompare(String(a.title || ''), 'tr', { numeric: true, sensitivity: 'base' }));
+        }
+        return arr;
+      }
 
-        document.getElementById('examCardsList').innerHTML = state.exams.length
-          ? state.exams.map(ex => {
+      function computeStudentExamLedger() {
+        const stuByKey = new Map();
+        (state.students || []).forEach(s => {
+          const k = String(s.name || '').trim().toLowerCase();
+          if (k) stuByKey.set(k, s);
+        });
+        const map = new Map();
+        (state.exams || []).forEach(ex => {
+          const stdFee = Number(ex.fee) || 0;
+          (ex.participants || []).forEach(p => {
+            const rawName = String(p.name || '').trim();
+            if (!rawName) return;
+            const key = rawName.toLowerCase();
+            if (!map.has(key)) {
+              const stu = stuByKey.get(key);
+              map.set(key, {
+                key,
+                name: stu ? stu.name : rawName,
+                stuPhone: stu ? (stu.stuPhone || '') : '',
+                parentPhone: stu ? (stu.phone || '') : (p.phone || ''),
+                fallbackPhone: p.phone || '',
+                totalCount: 0,
+                paidCount: 0,
+                unpaidCount: 0,
+                paidAmount: 0,
+                unpaidAmount: 0,
+                items: []
+              });
+            }
+            const entry = map.get(key);
+            if (!entry.fallbackPhone && p.phone) entry.fallbackPhone = p.phone;
+            if (!entry.parentPhone && p.phone) entry.parentPhone = p.phone;
+            const fee = Number(p.fee) || 0;
+            entry.totalCount += 1;
+            if (p.paid) { entry.paidCount += 1; entry.paidAmount += fee; }
+            else { entry.unpaidCount += 1; entry.unpaidAmount += fee; }
+            entry.items.push({
+              examId: ex.id,
+              participantId: p.id,
+              title: ex.title || 'Deneme',
+              type: ex.type || 'TYT',
+              date: ex.date || '',
+              stdFee,
+              fee,
+              paid: !!p.paid
+            });
+          });
+        });
+        return Array.from(map.values()).sort((a, b) => (b.unpaidAmount - a.unpaidAmount) || a.name.localeCompare(b.name, 'tr'));
+      }
+
+      function buildDebtMessage(entry, isParent) {
+        const unpaid = sortExamsList(entry.items.filter(i => !i.paid), 'name');
+        if (!unpaid.length) {
+          return isParent
+            ? `Merhaba Sayın Veli, öğrencimiz ${entry.name}'in tüm deneme sınavı ödemeleri (${entry.totalCount} deneme) tamamlanmıştır. Teşekkür ederiz. — MR Cafe & Lounge`
+            : `Merhaba ${entry.name}, girdiğin tüm deneme sınavlarının (${entry.totalCount} deneme) ödemeleri tamamlanmıştır. Başarılar dileriz! — MR Cafe & Lounge`;
+        }
+        const lines = unpaid.map(i => `• ${i.title} (${fmtDateTr(i.date)}): ${i.fee} ₺`);
+        const header = isParent
+          ? `Merhaba Sayın Veli, öğrencimiz ${entry.name}'in ödenmemiş deneme sınavı bakiyesi aşağıdadır:`
+          : `Merhaba ${entry.name}, ödenmemiş deneme sınavı bakiyen aşağıdadır:`;
+        return `${header}\n\n${lines.join('\n')}\n\nToplam Kalan: ${entry.unpaidAmount} ₺ (${unpaid.length} deneme)\nMR Cafe & Lounge`;
+      }
+
+      function feeDiffBadgeHtml(fee, stdFee) {
+        const f = Number(fee) || 0, sf = Number(stdFee) || 0;
+        if (f === sf) return '';
+        if (f < sf) return ` <span class="inline-block px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold" title="Standart: ${sf} ₺">İndirimli</span>`;
+        return ` <span class="inline-block px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 text-[10px] font-bold" title="Standart: ${sf} ₺">Özel</span>`;
+      }
+
+      function openEditParticipantFeeModal(examId, participantId, onDone) {
+        const ex = state.exams.find(x => x.id === examId);
+        const p = ex?.participants.find(x => x.id === participantId);
+        if (!ex || !p) return;
+        openModal('Deneme Ücretini Düzenle', `
+          <form id="editFeeForm" class="space-y-3">
+            <div class="text-xs text-slate-600"><b>${escapeHtml(p.name)}</b> · ${escapeHtml(ex.title)}<br/>Standart ücret: <b>${ex.fee} ₺</b></div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Bu Öğrenci İçin Geçerli Ücret (₺)</label>
+              <input id="efAmount" type="number" min="0" required value="${p.fee}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold" />
+              <div class="text-[11px] text-slate-400 mt-1">İndirim veya özel fiyat girdiğinizde kalan fark borç olarak yazılmaz.</div>
+            </div>
+            <div class="flex justify-end gap-2">
+              <button type="button" id="efCancel" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-semibold">İptal</button>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">Kaydet</button>
+            </div>
+          </form>`, 'max-w-sm');
+        document.getElementById('efCancel').addEventListener('click', () => { closeModal(); if (onDone) onDone(); });
+        document.getElementById('editFeeForm').addEventListener('submit', e => {
+          e.preventDefault();
+          p.fee = Math.max(0, Number(document.getElementById('efAmount').value) || 0);
+          saveState(); closeModal(); renderDenemeler(); showToast('Ücret güncellendi.');
+          if (onDone) onDone();
+        });
+      }
+
+      function openStudentExamDebtModal(stuKey, sortMode = 'name') {
+        const ledger = computeStudentExamLedger();
+        const entry = ledger.find(x => x.key === stuKey);
+        if (!entry) return;
+        const sortedItems = sortExamsList(entry.items, sortMode);
+        const rowsHtml = sortedItems.map(i => `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2 px-2.5">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-purple-100 text-purple-800">${escapeHtml(i.type)}</span>
+                <span class="font-semibold text-slate-900">${escapeHtml(i.title)}</span>
+              </div>
+              <div class="text-[10px] text-slate-500 mt-0.5">${fmtDateTr(i.date)}</div>
+            </td>
+            <td class="py-2 px-2.5 whitespace-nowrap">
+              <span class="font-bold">${i.fee} ₺</span>${feeDiffBadgeHtml(i.fee, i.stdFee)}
+              ${i.fee !== i.stdFee ? `<div class="text-[10px] text-slate-400">Std: ${i.stdFee} ₺</div>` : ''}
+            </td>
+            <td class="py-2 px-2.5 text-center">
+              <button type="button" data-md-toggle="${i.examId}|${i.participantId}" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${i.paid ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${i.paid ? 'Ödendi' : 'Bekliyor'}</button>
+            </td>
+            <td class="py-2 px-2.5 text-right">
+              <button type="button" data-md-fee="${i.examId}|${i.participantId}" class="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-bold">Ücret</button>
+            </td>
+          </tr>`).join('');
+
+        openModal(`${entry.name} · Deneme Muhasebesi`, `
+          <div class="space-y-3">
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="rounded-xl bg-slate-50 border border-slate-200 p-2"><div class="text-[10px] text-slate-500">Girdiği / Ödenen</div><div class="font-extrabold text-sm text-slate-900">${entry.totalCount} / ${entry.paidCount}</div></div>
+              <div class="rounded-xl bg-amber-50 border border-amber-200 p-2"><div class="text-[10px] text-amber-700">Kalan Deneme</div><div class="font-extrabold text-sm text-amber-800">${entry.unpaidCount}</div></div>
+              <div class="rounded-xl ${entry.unpaidAmount > 0 ? 'bg-rose-50 border-rose-200' : 'bg-emerald-50 border-emerald-200'} border p-2"><div class="text-[10px] ${entry.unpaidAmount > 0 ? 'text-rose-700' : 'text-emerald-700'}">Kalan Borç</div><div class="font-extrabold text-sm ${entry.unpaidAmount > 0 ? 'text-rose-700' : 'text-emerald-700'}">${entry.unpaidAmount} ₺</div></div>
+            </div>
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <button type="button" id="mdSortName" class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${sortMode === 'name' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600'}">Ada göre</button>
+                <button type="button" id="mdSortDate" class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${sortMode === 'date' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600'}">Tarihe göre</button>
+              </div>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <button type="button" id="mdWaStu" class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-[11px] font-bold">Öğrenci WA</button>
+                <button type="button" id="mdWaParent" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 text-[11px] font-bold">Veli WA</button>
+                ${entry.unpaidCount > 0 ? `<button type="button" id="mdPayAll" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-[11px] font-bold">Tümünü Ödendi Yap</button>` : ''}
+              </div>
+            </div>
+            <div class="overflow-x-auto border border-slate-200 rounded-xl max-h-[52vh] overflow-y-auto">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-slate-50 text-slate-500 border-b border-slate-200 sticky top-0">
+                  <tr><th class="py-2 px-2.5">Deneme</th><th class="py-2 px-2.5">Ücret</th><th class="py-2 px-2.5 text-center">Durum</th><th class="py-2 px-2.5 text-right"></th></tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">${rowsHtml}</tbody>
+              </table>
+            </div>
+          </div>`, 'max-w-2xl');
+
+        const body = document.getElementById('modalBody');
+        document.getElementById('mdSortName')?.addEventListener('click', () => openStudentExamDebtModal(stuKey, 'name'));
+        document.getElementById('mdSortDate')?.addEventListener('click', () => openStudentExamDebtModal(stuKey, 'date'));
+        document.getElementById('mdWaStu')?.addEventListener('click', () => openWhatsAppModal(`${entry.name} · Öğrenci Borç`, entry.stuPhone || entry.fallbackPhone, buildDebtMessage(entry, false)));
+        document.getElementById('mdWaParent')?.addEventListener('click', () => openWhatsAppModal(`${entry.name} · Veli Borç`, entry.parentPhone || entry.fallbackPhone, buildDebtMessage(entry, true)));
+        document.getElementById('mdPayAll')?.addEventListener('click', () => {
+          openConfirmModal('Tüm Borcu Ödendi Yap', `${entry.name} için kalan ${entry.unpaidCount} deneme (${entry.unpaidAmount} ₺) ödendi olarak işaretlenecek.`, 'Onayla', () => {
+            entry.items.filter(i => !i.paid).forEach(i => {
+              const ex = state.exams.find(x => x.id === i.examId);
+              const p = ex?.participants.find(x => x.id === i.participantId);
+              if (p) p.paid = true;
+            });
+            saveState(); renderDenemeler(); showToast('Tüm deneme borçları ödendi olarak işaretlendi.');
+            openStudentExamDebtModal(stuKey, sortMode);
+          });
+        });
+        body.querySelectorAll('[data-md-toggle]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const [eid, pid] = btn.getAttribute('data-md-toggle').split('|');
+            const ex = state.exams.find(x => x.id === eid);
+            const p = ex?.participants.find(x => x.id === pid);
+            if (p) { p.paid = !p.paid; saveState(); renderDenemeler(); openStudentExamDebtModal(stuKey, sortMode); }
+          });
+        });
+        body.querySelectorAll('[data-md-fee]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const [eid, pid] = btn.getAttribute('data-md-fee').split('|');
+            openEditParticipantFeeModal(eid, pid, () => openStudentExamDebtModal(stuKey, sortMode));
+          });
+        });
+      }
+
+      function renderDenemeler() {
+        document.querySelectorAll('.exsub-btn').forEach(b => {
+          const act = b.getAttribute('data-exsub') === examSubTab;
+          b.classList.toggle('bg-indigo-600', act);
+          b.classList.toggle('text-white', act);
+          b.classList.toggle('text-slate-600', !act);
+          b.classList.toggle('hover:bg-slate-100', !act);
+        });
+        document.getElementById('exsub-list')?.classList.toggle('hidden', examSubTab !== 'list');
+        document.getElementById('exsub-muhasebe')?.classList.toggle('hidden', examSubTab !== 'muhasebe');
+
+        // Filter & sort pills
+        document.querySelectorAll('.extype-pill').forEach(b => {
+          const act = b.getAttribute('data-extype') === examTypeFilter;
+          b.classList.toggle('bg-indigo-600', act);
+          b.classList.toggle('text-white', act);
+          b.classList.toggle('bg-slate-100', !act);
+          b.classList.toggle('text-slate-600', !act);
+        });
+        const sortSel = document.getElementById('examSortSelect');
+        if (sortSel) sortSel.value = examSortMode;
+
+        const filteredExams = sortExamsList(
+          (state.exams || []).filter(ex => examTypeFilter === 'ALL' || ex.type === examTypeFilter),
+          examSortMode
+        );
+        if (!selectedExamId && filteredExams.length) selectedExamId = filteredExams[0].id;
+        if (selectedExamId && !state.exams.some(x => x.id === selectedExamId)) selectedExamId = filteredExams[0]?.id || null;
+
+        document.getElementById('examCardsList').innerHTML = filteredExams.length
+          ? filteredExams.map(ex => {
               const paid = ex.participants.filter(p => p.paid).length;
               const active = ex.id === selectedExamId;
               return `
@@ -2585,7 +2884,7 @@
                   </div>
                 </div>`;
             }).join('')
-          : '<div class="text-xs text-slate-400 text-center py-6">Henüz deneme eklenmedi. "+ Yeni Deneme" ile başlayın.</div>';
+          : '<div class="text-xs text-slate-400 text-center py-6">Bu filtrede deneme bulunamadı.</div>';
 
         const ex = state.exams.find(x => x.id === selectedExamId);
         const form = document.getElementById('examParticipantForm');
@@ -2599,36 +2898,77 @@
           document.getElementById('exKpiPaid').textContent = '0';
           document.getElementById('exKpiUnpaid').textContent = '0';
           document.getElementById('exKpiTotal').textContent = '0 ₺';
-          return;
+        } else {
+          form.classList.remove('hidden'); expBtn.classList.remove('hidden');
+          document.getElementById('selectedExamTitle').textContent = `${ex.title} (${ex.type})`;
+          document.getElementById('selectedExamMeta').textContent = `${fmtDateTr(ex.date)} · Standart Ücret: ${ex.fee} ₺`;
+          document.getElementById('epFee').value = ex.fee;
+          document.getElementById('epStuList').innerHTML = state.students.map(s => `<option value="${escapeHtml(s.name)}">`).join('');
+
+          const paidList = ex.participants.filter(p => p.paid);
+          const totalCollected = paidList.reduce((sum, p) => sum + (Number(p.fee) || 0), 0);
+          document.getElementById('exKpiCount').textContent = ex.participants.length;
+          document.getElementById('exKpiPaid').textContent = paidList.length;
+          document.getElementById('exKpiUnpaid').textContent = ex.participants.length - paidList.length;
+          document.getElementById('exKpiTotal').textContent = `${totalCollected} ₺`;
+
+          document.getElementById('examParticipantsBody').innerHTML = ex.participants.length
+            ? ex.participants.map(p => `
+                <tr class="hover:bg-slate-50">
+                  <td class="py-2 px-3 font-semibold text-slate-900">${escapeHtml(p.name)}</td>
+                  <td class="py-2 px-3 text-slate-600">${escapeHtml(p.phone || '-')}</td>
+                  <td class="py-2 px-3 whitespace-nowrap">
+                    <span class="font-bold">${p.fee} ₺</span>${feeDiffBadgeHtml(p.fee, ex.fee)}
+                    ${Number(p.fee) !== Number(ex.fee) ? `<span class="text-[10px] text-slate-400 ml-1">(Std: ${ex.fee}₺)</span>` : ''}
+                    <button type="button" data-ep-edit-fee="${p.id}" class="ml-1 text-[10px] text-indigo-600 hover:underline font-semibold">Düzenle</button>
+                  </td>
+                  <td class="py-2 px-3">
+                    <button type="button" data-toggle-paid="${p.id}" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${p.paid ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${p.paid ? 'Ödendi' : 'Bekliyor'}</button>
+                  </td>
+                  <td class="py-2 px-3 text-right space-x-1 whitespace-nowrap">
+                    <button type="button" data-ep-wa="${p.id}" class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-bold">WA</button>
+                    <button type="button" data-ep-del="${p.id}" class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 font-bold">×</button>
+                  </td>
+                </tr>`).join('')
+            : '<tr><td colspan="5" class="py-6 text-center text-xs text-slate-400">Bu denemeye henüz katılımcı eklenmedi.</td></tr>';
         }
-        form.classList.remove('hidden'); expBtn.classList.remove('hidden');
-        document.getElementById('selectedExamTitle').textContent = `${ex.title} (${ex.type})`;
-        document.getElementById('selectedExamMeta').textContent = `${fmtDateTr(ex.date)} · Standart Ücret: ${ex.fee} ₺`;
-        document.getElementById('epFee').value = ex.fee;
-        document.getElementById('epStuList').innerHTML = state.students.map(s => `<option value="${escapeHtml(s.name)}">`).join('');
 
-        const paidList = ex.participants.filter(p => p.paid);
-        const totalCollected = paidList.reduce((sum, p) => sum + (Number(p.fee) || 0), 0);
-        document.getElementById('exKpiCount').textContent = ex.participants.length;
-        document.getElementById('exKpiPaid').textContent = paidList.length;
-        document.getElementById('exKpiUnpaid').textContent = ex.participants.length - paidList.length;
-        document.getElementById('exKpiTotal').textContent = `${totalCollected} ₺`;
+        // Muhasebe / Borç sub-tab
+        const ledger = computeStudentExamLedger();
+        const totalPaidAll = ledger.reduce((s, x) => s + x.paidAmount, 0);
+        const totalDebtAll = ledger.reduce((s, x) => s + x.unpaidAmount, 0);
+        const debtorsCount = ledger.filter(x => x.unpaidAmount > 0).length;
+        const tp = document.getElementById('exAccTotalPaid');
+        const td = document.getElementById('exAccTotalDebt');
+        const dc = document.getElementById('exAccDebtorsCount');
+        if (tp) tp.textContent = `${totalPaidAll} ₺`;
+        if (td) td.textContent = `${totalDebtAll} ₺`;
+        if (dc) dc.textContent = String(debtorsCount);
 
-        document.getElementById('examParticipantsBody').innerHTML = ex.participants.length
-          ? ex.participants.map(p => `
-              <tr class="hover:bg-slate-50">
-                <td class="py-2 px-3 font-semibold text-slate-900">${escapeHtml(p.name)}</td>
-                <td class="py-2 px-3 text-slate-600">${escapeHtml(p.phone || '-')}</td>
-                <td class="py-2 px-3 font-bold">${p.fee} ₺</td>
-                <td class="py-2 px-3">
-                  <button type="button" data-toggle-paid="${p.id}" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${p.paid ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${p.paid ? 'Ödendi' : 'Bekliyor'}</button>
-                </td>
-                <td class="py-2 px-3 text-right space-x-1 whitespace-nowrap">
-                  <button type="button" data-ep-wa="${p.id}" class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-bold">WA</button>
-                  <button type="button" data-ep-del="${p.id}" class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 font-bold">×</button>
-                </td>
-              </tr>`).join('')
-          : '<tr><td colspan="5" class="py-6 text-center text-xs text-slate-400">Bu denemeye henüz katılımcı eklenmedi.</td></tr>';
+        const q = examAccSearch.trim().toLowerCase();
+        const filteredLedger = ledger.filter(x => {
+          if (examAccOnlyDebt && x.unpaidAmount <= 0) return false;
+          if (q && !x.name.toLowerCase().includes(q)) return false;
+          return true;
+        });
+        const debtBody = document.getElementById('examDebtTableBody');
+        if (debtBody) {
+          debtBody.innerHTML = filteredLedger.length
+            ? filteredLedger.map(x => `
+                <tr class="hover:bg-slate-50">
+                  <td class="py-2.5 px-3 font-semibold text-slate-900">${escapeHtml(x.name)}</td>
+                  <td class="py-2.5 px-3 text-center font-semibold text-slate-700">${x.totalCount}</td>
+                  <td class="py-2.5 px-3 text-center font-semibold text-emerald-700">${x.paidCount}</td>
+                  <td class="py-2.5 px-3 text-center font-semibold ${x.unpaidCount > 0 ? 'text-amber-700' : 'text-slate-400'}">${x.unpaidCount}</td>
+                  <td class="py-2.5 px-3 text-right font-extrabold tabular-nums ${x.unpaidAmount > 0 ? 'text-rose-600' : 'text-emerald-600'}">${x.unpaidAmount} ₺</td>
+                  <td class="py-2.5 px-3 text-right space-x-1 whitespace-nowrap">
+                    <button type="button" data-debt-detail="${escapeHtml(x.key)}" class="px-2 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-[11px]">Detay</button>
+                    <button type="button" data-debt-wa-stu="${escapeHtml(x.key)}" class="px-2 py-1 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-bold text-[11px]">Öğrenci WA</button>
+                    <button type="button" data-debt-wa-parent="${escapeHtml(x.key)}" class="px-2 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold text-[11px]">Veli WA</button>
+                  </td>
+                </tr>`).join('')
+            : `<tr><td colspan="6" class="py-8 text-center text-xs text-slate-400">${examAccOnlyDebt ? 'Borçlu öğrenci bulunmuyor.' : 'Kayıt bulunamadı.'}</td></tr>`;
+        }
       }
 
       function switchTab(tab) {
@@ -2823,10 +3163,10 @@
           saveState(); renderAyarlar(); showToast(`Masa ${dk} mola limiti ${mn} dk olarak ayarlandı.`);
         });
         let qrUrlTimer = null;
-        document.getElementById('qrBaseUrl').addEventListener('change', e => { state.qrBaseUrl = e.target.value.trim().replace(/\/+$/, ''); saveState(); renderAyarlar(); });
+        document.getElementById('qrBaseUrl').addEventListener('change', e => { state.qrBaseUrl = sanitizeQrUrl(e.target.value); e.target.value = state.qrBaseUrl; saveState(); renderAyarlar(); });
         document.getElementById('qrBaseUrl').addEventListener('input', e => {
           clearTimeout(qrUrlTimer);
-          const val = e.target.value.trim().replace(/\/+$/, '');
+          const val = sanitizeQrUrl(e.target.value);
           qrUrlTimer = setTimeout(() => { if (val.startsWith('http')) { state.qrBaseUrl = val; saveState(); renderAyarlar(); } }, 600);
         });
         document.getElementById('btnPrintQrA4').addEventListener('click', () => {
@@ -2835,6 +3175,18 @@
         });
         document.getElementById('btnOpenQrSim').addEventListener('click', () => openQrSimulatorModal(Number(document.getElementById('qrPreviewDesk').value || 4)));
         document.getElementById('btnNewExam').addEventListener('click', openNewExamModal);
+        document.getElementById('examSortSelect').addEventListener('change', e => { examSortMode = e.target.value; renderDenemeler(); });
+        document.getElementById('exAccSearch').addEventListener('input', e => { examAccSearch = e.target.value; renderDenemeler(); });
+        document.getElementById('exAccOnlyDebt').addEventListener('change', e => { examAccOnlyDebt = e.target.checked; renderDenemeler(); });
+        document.getElementById('btnExportExamDebtCsv').addEventListener('click', () => {
+          const rows = [['Ogrenci','Girdigi','Odenen','Kalan','Odenen_TL','Kalan_Borc_TL','Odenmeyen_Denemeler']];
+          computeStudentExamLedger().forEach(x => {
+            const unpaidNames = sortExamsList(x.items.filter(i => !i.paid), 'name').map(i => `${i.title} (${i.fee}TL)`).join(', ');
+            rows.push([`"${x.name}"`, x.totalCount, x.paidCount, x.unpaidCount, x.paidAmount, x.unpaidAmount, `"${unpaidNames}"`]);
+          });
+          downloadBlob('\uFEFF' + rows.map(r => r.join(';')).join('\n'), `deneme_muhasebe_${fmtDateKey(new Date())}.csv`, 'text/csv;charset=utf-8');
+          showToast('Muhasebe CSV indirildi.');
+        });
         document.getElementById('epName').addEventListener('change', e => {
           const m = state.students.find(s => s.name.toLowerCase() === e.target.value.trim().toLowerCase());
           if (m) document.getElementById('epPhone').value = m.stuPhone || m.phone || '';
@@ -2958,6 +3310,20 @@
             const ex = state.exams.find(x => x.id === selectedExamId);
             const p = ex?.participants.find(x => x.id === t.getAttribute('data-toggle-paid'));
             if (p) { p.paid = !p.paid; saveState(); renderDenemeler(); }
+          } else if (t.hasAttribute('data-exsub')) {
+            examSubTab = t.getAttribute('data-exsub'); renderDenemeler();
+          } else if (t.hasAttribute('data-extype')) {
+            examTypeFilter = t.getAttribute('data-extype'); renderDenemeler();
+          } else if (t.hasAttribute('data-ep-edit-fee')) {
+            openEditParticipantFeeModal(selectedExamId, t.getAttribute('data-ep-edit-fee'));
+          } else if (t.hasAttribute('data-debt-detail')) {
+            openStudentExamDebtModal(t.getAttribute('data-debt-detail'));
+          } else if (t.hasAttribute('data-debt-wa-stu')) {
+            const x = computeStudentExamLedger().find(i => i.key === t.getAttribute('data-debt-wa-stu'));
+            if (x) openWhatsAppModal(`${x.name} · Öğrenci Borç`, x.stuPhone || x.fallbackPhone, buildDebtMessage(x, false));
+          } else if (t.hasAttribute('data-debt-wa-parent')) {
+            const x = computeStudentExamLedger().find(i => i.key === t.getAttribute('data-debt-wa-parent'));
+            if (x) openWhatsAppModal(`${x.name} · Veli Borç`, x.parentPhone || x.fallbackPhone, buildDebtMessage(x, true));
           } else if (t.hasAttribute('data-ep-del')) {
             const ex = state.exams.find(x => x.id === selectedExamId);
             if (ex) { ex.participants = ex.participants.filter(x => x.id !== t.getAttribute('data-ep-del')); saveState(); renderDenemeler(); }
