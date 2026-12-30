@@ -117,7 +117,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-lg font-extrabold tracking-tight leading-tight text-amber-300">MR CAFE &amp; LOUNGE</h1>
-            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white/15 border border-white/20 text-white">v9.8 Özel Ders+</span>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white/15 border border-white/20 text-white">v9.9 Özel Ders WA</span>
           </div>
           <div class="flex items-center gap-2 text-xs text-indigo-100 mt-0.5 flex-wrap">
             <span>Etüt Takip</span>
@@ -3238,6 +3238,54 @@
         return `Merhaba ${entry.name}, özel ders hakediş özetiniz aşağıdadır:\n\n${lines.join('\n')}\n\nToplam Hakediş: ${fmtMoneyTr(entry.totalFee)}\nÖdenen: ${fmtMoneyTr(entry.paid)}\nKalan: ${fmtMoneyTr(entry.debt)}\nMR Cafe & Lounge`;
       }
 
+      function buildPlLessonNoticeMsg(l, targetRole) {
+        const day = plDayNameTr(l.date);
+        const dt = `${fmtDateTr(l.date)}${day ? ' ' + day : ''}`;
+        const tm = l.time ? ` saat ${l.time}'de` : '';
+        const dur = `${Number(l.durationHours) || 1} saat`;
+        const verb = l.status === 'cancelled'
+          ? 'iptal edilmiştir'
+          : l.status === 'done'
+            ? 'tamamlanmıştır'
+            : 'planlanmıştır';
+        if (targetRole === 'parent') {
+          return `Merhaba Sayın Veli, öğrencimiz ${l.studentName}'in ${dt}${tm} ${l.teacherName} ile ${dur} ${l.subject} özel dersi ${verb}.${l.note ? `\nNot: ${l.note}` : ''}\n— MR Cafe & Lounge`;
+        }
+        if (targetRole === 'teacher') {
+          return `Merhaba ${l.teacherName}, ${dt}${tm} ${l.studentName} ile ${dur} ${l.subject} özel dersiniz ${verb}.${l.note ? `\nNot: ${l.note}` : ''}\n— MR Cafe & Lounge`;
+        }
+        return `Merhaba ${l.studentName}, ${dt}${tm} ${l.teacherName} ile ${dur} ${l.subject} özel dersiniz ${verb}.${l.note ? `\nNot: ${l.note}` : ''}\n— MR Cafe & Lounge`;
+      }
+
+      function openPlLessonWaPickerModal(lessonId) {
+        const l = (state.privateLessons || []).find(x => x.id === lessonId);
+        if (!l) return;
+        const stu = (state.students || []).find(s => s.name.trim().toLowerCase() === String(l.studentName || '').trim().toLowerCase());
+        const stuPhone = l.stuPhone || (stu ? (stu.stuPhone || '') : '');
+        const parPhone = l.parentPhone || (stu ? (stu.phone || '') : '');
+        const tchPhone = l.teacherPhone || '';
+        const day = plDayNameTr(l.date);
+        const statusLbl = l.status === 'cancelled' ? 'İptal' : l.status === 'done' ? 'Yapıldı' : 'Planlandı';
+
+        openModal('Ders Bilgilendirme (WhatsApp)', `
+          <div class="space-y-3">
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs text-slate-700 space-y-0.5">
+              <div class="font-bold text-slate-900">${escapeHtml(l.studentName)} · ${escapeHtml(l.subject)} (${escapeHtml(l.teacherName)})</div>
+              <div>${fmtDateTr(l.date)} ${day} · ${escapeHtml(l.time || '-')} · ${l.durationHours} sa · <b>${statusLbl}</b></div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <button type="button" id="plWaPickStu" class="px-3 py-2.5 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 text-xs font-bold">Öğrenciye Gönder</button>
+              <button type="button" id="plWaPickPar" class="px-3 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold">Veliye Gönder</button>
+              <button type="button" id="plWaPickTch" class="px-3 py-2.5 rounded-xl bg-indigo-100 hover:bg-indigo-200 text-indigo-900 text-xs font-bold">Öğretmene Gönder</button>
+            </div>
+            <div class="text-[11px] text-slate-400">Hangi kişiye tıklarsanız mesaj o kişiye uygun hazırlanıp WhatsApp ekranında açılır; göndermeden önce düzenleyebilirsiniz.</div>
+          </div>`, 'max-w-lg');
+
+        document.getElementById('plWaPickStu').addEventListener('click', () => openWhatsAppModal(`${l.studentName} · Ders Bilgisi (Öğrenci)`, stuPhone || parPhone, buildPlLessonNoticeMsg(l, 'student')));
+        document.getElementById('plWaPickPar').addEventListener('click', () => openWhatsAppModal(`${l.studentName} · Ders Bilgisi (Veli)`, parPhone || stuPhone, buildPlLessonNoticeMsg(l, 'parent')));
+        document.getElementById('plWaPickTch').addEventListener('click', () => openWhatsAppModal(`${l.teacherName} · Ders Bilgisi (Öğretmen)`, tchPhone, buildPlLessonNoticeMsg(l, 'teacher')));
+      }
+
       function openPrivateLessonModal(existing = null, isCopy = false, onDone = null) {
         const isEdit = !!(existing && !isCopy);
         const nowStr = fmtDateKey(new Date());
@@ -3635,6 +3683,7 @@
               </td>
               <td class="py-2.5 px-3 text-center">${plStatusBadgeHtml(l.status)}</td>
               <td class="py-2.5 px-3 text-right whitespace-nowrap space-x-1">
+                <button type="button" data-pl-wa="${l.id}" class="px-2 py-1 rounded bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold text-[11px]">WA</button>
                 <button type="button" data-pl-edit="${l.id}" class="px-2 py-1 rounded bg-indigo-50 text-indigo-700 font-bold text-[11px]">Düzenle</button>
                 <button type="button" data-pl-copy="${l.id}" class="px-2 py-1 rounded bg-slate-100 text-slate-700 font-bold text-[11px]">Kopyala</button>
                 <button type="button" data-pl-del="${l.id}" class="px-2 py-1 rounded bg-rose-50 text-rose-700 font-bold text-[11px]">×</button>
@@ -4059,6 +4108,8 @@
             if (x) openWhatsAppModal(`${x.name} · Veli Borç`, x.parentPhone || x.fallbackPhone, buildDebtMessage(x, true));
           } else if (t.hasAttribute('data-plsub')) {
             plSubTab = t.getAttribute('data-plsub'); renderOzelDers();
+          } else if (t.hasAttribute('data-pl-wa')) {
+            openPlLessonWaPickerModal(t.getAttribute('data-pl-wa'));
           } else if (t.hasAttribute('data-pl-edit')) {
             const l = (state.privateLessons || []).find(x => x.id === t.getAttribute('data-pl-edit'));
             if (l) openPrivateLessonModal(l, false);
