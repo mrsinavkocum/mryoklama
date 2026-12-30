@@ -117,7 +117,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-lg font-extrabold tracking-tight leading-tight text-amber-300">MR CAFE &amp; LOUNGE</h1>
-            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white/15 border border-white/20 text-white">v9.6 Deneme Muhasebe</span>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white/15 border border-white/20 text-white">v9.8 Özel Ders+</span>
           </div>
           <div class="flex items-center gap-2 text-xs text-indigo-100 mt-0.5 flex-wrap">
             <span>Etüt Takip</span>
@@ -183,6 +183,9 @@
         </button>
         <button type="button" data-tab="denemeler" class="tab-pill px-4 py-2 rounded-xl text-sm font-semibold inline-flex items-center gap-2 text-slate-600 hover:bg-slate-100">
           <i data-lucide="file-text" class="w-4 h-4"></i> Denemeler
+        </button>
+        <button type="button" data-tab="ozelders" class="tab-pill px-4 py-2 rounded-xl text-sm font-semibold inline-flex items-center gap-2 text-slate-600 hover:bg-slate-100 whitespace-nowrap">
+          <i data-lucide="graduation-cap" class="w-4 h-4"></i> Özel Ders
         </button>
       </div>
       <div class="flex items-center gap-2 text-xs text-slate-500">
@@ -573,6 +576,132 @@
               <tbody id="examDebtTableBody" class="divide-y divide-slate-100"></tbody>
             </table>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3.6 ÖZEL DERS & ÖĞRETMEN MUHASEBESİ ==================== -->
+    <section id="tab-ozelders" class="hidden space-y-4">
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <div class="card-soft rounded-2xl p-1.5 inline-flex items-center gap-1 flex-wrap">
+          <button type="button" data-plsub="list" class="plsub-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-indigo-600 text-white">Ders Kayıtları</button>
+          <button type="button" data-plsub="stu" class="plsub-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:bg-slate-100">Öğrenci Hesabı</button>
+          <button type="button" data-plsub="tch" class="plsub-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:bg-slate-100">Öğretmen Hesabı</button>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <select id="plMonthFilter" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white text-slate-700">
+            <option value="ALL">Tüm Aylar</option>
+          </select>
+          <button type="button" id="btnNewPrivateLesson" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">+ Yeni Özel Ders</button>
+          <button type="button" id="btnExportPlCsv" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">CSV İndir</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
+        <div class="card-soft rounded-2xl p-3.5 border-l-4 border-l-indigo-500">
+          <div class="text-[11px] font-medium text-slate-500">Toplam Ders Geliri</div>
+          <div id="plKpiRevenue" class="text-xl font-extrabold text-indigo-700 tabular-nums mt-0.5">0 ₺</div>
+          <div id="plKpiCountMeta" class="text-[10px] text-slate-400 mt-0.5">0 ders · 0 saat</div>
+        </div>
+        <div class="card-soft rounded-2xl p-3.5 border-l-4 border-l-emerald-500">
+          <div class="text-[11px] font-medium text-slate-500">Tahsil Edilen</div>
+          <div id="plKpiCollected" class="text-xl font-extrabold text-emerald-600 tabular-nums mt-0.5">0 ₺</div>
+        </div>
+        <div class="card-soft rounded-2xl p-3.5 border-l-4 border-l-rose-500">
+          <div class="text-[11px] font-medium text-slate-500">Öğrenciden Alacak</div>
+          <div id="plKpiStuDebt" class="text-xl font-extrabold text-rose-600 tabular-nums mt-0.5">0 ₺</div>
+        </div>
+        <div class="card-soft rounded-2xl p-3.5 border-l-4 border-l-amber-500">
+          <div class="text-[11px] font-medium text-slate-500">Öğretmene Kalan Borç</div>
+          <div id="plKpiTchDebt" class="text-xl font-extrabold text-amber-600 tabular-nums mt-0.5">0 ₺</div>
+          <div id="plKpiTchPaidMeta" class="text-[10px] text-slate-400 mt-0.5">Ödenen: 0 ₺</div>
+        </div>
+        <div class="card-soft rounded-2xl p-3.5 border-l-4 border-l-purple-500 col-span-2 lg:col-span-1">
+          <div class="text-[11px] font-medium text-slate-500">Kurum Net Kâr</div>
+          <div id="plKpiProfit" class="text-xl font-extrabold text-purple-700 tabular-nums mt-0.5">0 ₺</div>
+          <div id="plKpiTchTotalMeta" class="text-[10px] text-slate-400 mt-0.5">Toplam Hakediş: 0 ₺</div>
+        </div>
+      </div>
+
+      <!-- Alt Sekme 1: Ders Kayıtları -->
+      <div id="plsub-list" class="card-soft rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <input id="plListSearch" type="text" placeholder="Öğrenci, öğretmen veya ders ara..." class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs bg-white w-full sm:w-64" />
+          <select id="plStatusFilter" class="px-2.5 py-1.5 rounded-xl border border-slate-300 text-xs font-semibold bg-white text-slate-700">
+            <option value="ALL">Tüm Durumlar</option>
+            <option value="done">Yapıldı</option>
+            <option value="planned">Planlandı</option>
+            <option value="cancelled">İptal</option>
+          </select>
+        </div>
+        <div class="overflow-x-auto border border-slate-200 rounded-2xl">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50 text-slate-500 border-b border-slate-200 uppercase">
+              <tr>
+                <th class="py-2.5 px-3">Tarih & Saat</th>
+                <th class="py-2.5 px-3">Öğrenci</th>
+                <th class="py-2.5 px-3">Ders & Öğretmen</th>
+                <th class="py-2.5 px-3">Öğrenci Ödeme</th>
+                <th class="py-2.5 px-3">Öğretmen Hakediş</th>
+                <th class="py-2.5 px-3 text-center">Durum</th>
+                <th class="py-2.5 px-3 text-right">İşlem</th>
+              </tr>
+            </thead>
+            <tbody id="plListTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Alt Sekme 2: Öğrenci Hesabı -->
+      <div id="plsub-stu" class="hidden card-soft rounded-2xl p-4 space-y-3">
+        <div class="flex items-center gap-3 flex-wrap">
+          <input id="plStuSearch" type="text" placeholder="Öğrenci ara..." class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs bg-white w-full sm:w-56" />
+          <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer select-none">
+            <input id="plStuOnlyDebt" type="checkbox" class="rounded border-slate-300 text-indigo-600" />
+            Sadece Borçlular
+          </label>
+        </div>
+        <div class="overflow-x-auto border border-slate-200 rounded-2xl">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50 text-slate-500 border-b border-slate-200 uppercase">
+              <tr>
+                <th class="py-2.5 px-3">Öğrenci & Branşlar</th>
+                <th class="py-2.5 px-3 text-center">Toplam Ders / Saat</th>
+                <th class="py-2.5 px-3 text-right">Toplam Ücret</th>
+                <th class="py-2.5 px-3 text-right">Alınan</th>
+                <th class="py-2.5 px-3 text-right">Kalan Borç</th>
+                <th class="py-2.5 px-3 text-right">İşlem</th>
+              </tr>
+            </thead>
+            <tbody id="plStuTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Alt Sekme 3: Öğretmen Hesabı -->
+      <div id="plsub-tch" class="hidden card-soft rounded-2xl p-4 space-y-3">
+        <div class="flex items-center gap-3 flex-wrap">
+          <input id="plTchSearch" type="text" placeholder="Öğretmen ara..." class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs bg-white w-full sm:w-56" />
+          <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer select-none">
+            <input id="plTchOnlyDebt" type="checkbox" class="rounded border-slate-300 text-indigo-600" />
+            Sadece Kalan Ödemesi Olanlar
+          </label>
+        </div>
+        <div class="overflow-x-auto border border-slate-200 rounded-2xl">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50 text-slate-500 border-b border-slate-200 uppercase">
+              <tr>
+                <th class="py-2.5 px-3">Öğretmen</th>
+                <th class="py-2.5 px-3 text-center">Ders / Saat</th>
+                <th class="py-2.5 px-3 text-right">Toplam Hakediş</th>
+                <th class="py-2.5 px-3 text-right">Ödenen</th>
+                <th class="py-2.5 px-3 text-right">Alacağı (Kalan)</th>
+                <th class="py-2.5 px-3 text-right">Kurum Kazancı</th>
+                <th class="py-2.5 px-3 text-right">İşlem</th>
+              </tr>
+            </thead>
+            <tbody id="plTchTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
         </div>
       </div>
     </section>
@@ -1296,7 +1425,7 @@
           students, activeSessions: {}, sessions, pendingRequests: [],
           announcements: [{ id: 'a1', type: 'Motivasyon', target: 'all', days: 7, text: 'Küçük adımlar büyük sonuç getirir. Hedefine odaklan! 📚', createdAt: now }],
           templates: { ...DEFAULT_TEMPLATES },
-          exams: [], deskBreakLimits: {}
+          exams: [], privateLessons: [], deskBreakLimits: {}
         };
       }
 
@@ -1306,7 +1435,7 @@
           if (!raw) return buildInitialState();
           const p = JSON.parse(raw);
           return { ...buildInitialState(), ...p, templates: { ...DEFAULT_TEMPLATES, ...(p.templates || {}) }, waitlist: Array.isArray(p.waitlist) ? p.waitlist : [],
-            exams: Array.isArray(p.exams) ? p.exams : [], deskBreakLimits: (p.deskBreakLimits && typeof p.deskBreakLimits === 'object') ? p.deskBreakLimits : {} };
+            exams: Array.isArray(p.exams) ? p.exams : [], privateLessons: Array.isArray(p.privateLessons) ? p.privateLessons : [], deskBreakLimits: (p.deskBreakLimits && typeof p.deskBreakLimits === 'object') ? p.deskBreakLimits : {} };
         } catch (e) { return buildInitialState(); }
       }
       const FIREBASE_CONFIG = {
@@ -1368,6 +1497,7 @@
               templates: { ...DEFAULT_TEMPLATES, ...(remote.templates || {}) },
               waitlist: Array.isArray(remote.waitlist) ? remote.waitlist : [],
               exams: Array.isArray(remote.exams) ? remote.exams : [],
+              privateLessons: Array.isArray(remote.privateLessons) ? remote.privateLessons : [],
               pendingRequests: Array.isArray(remote.pendingRequests) ? remote.pendingRequests : [],
               announcements: Array.isArray(remote.announcements) ? remote.announcements : [],
               deskBreakLimits: (remote.deskBreakLimits && typeof remote.deskBreakLimits === 'object') ? remote.deskBreakLimits : {}
@@ -1450,6 +1580,14 @@
       let examSortMode = 'date';
       let examAccOnlyDebt = true;
       let examAccSearch = '';
+      let plSubTab = 'list';
+      let plMonthFilter = 'ALL';
+      let plStatusFilter = 'ALL';
+      let plListSearch = '';
+      let plStuSearch = '';
+      let plStuOnlyDebt = false;
+      let plTchSearch = '';
+      let plTchOnlyDebt = false;
       let audioCtx = null;
 
       function playChime() {
@@ -2956,7 +3094,10 @@
           debtBody.innerHTML = filteredLedger.length
             ? filteredLedger.map(x => `
                 <tr class="hover:bg-slate-50">
-                  <td class="py-2.5 px-3 font-semibold text-slate-900">${escapeHtml(x.name)}</td>
+                  <td class="py-2.5 px-3">
+              <div class="font-semibold text-slate-900">${escapeHtml(x.name)}</div>
+              <div class="flex items-center gap-1 flex-wrap mt-1">${plGroupCounts(x.items, 'subject').map(g => `<span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-semibold">${escapeHtml(g.name)} (${g.count})</span>`).join('')}</div>
+            </td>
                   <td class="py-2.5 px-3 text-center font-semibold text-slate-700">${x.totalCount}</td>
                   <td class="py-2.5 px-3 text-center font-semibold text-emerald-700">${x.paidCount}</td>
                   <td class="py-2.5 px-3 text-center font-semibold ${x.unpaidCount > 0 ? 'text-amber-700' : 'text-slate-400'}">${x.unpaidCount}</td>
@@ -2969,6 +3110,579 @@
                 </tr>`).join('')
             : `<tr><td colspan="6" class="py-8 text-center text-xs text-slate-400">${examAccOnlyDebt ? 'Borçlu öğrenci bulunmuyor.' : 'Kayıt bulunamadı.'}</td></tr>`;
         }
+      }
+
+      const PL_DEFAULT_SUBJECTS = ['Matematik', 'Geometri', 'Fizik', 'Kimya', 'Biyoloji', 'Türkçe', 'Edebiyat', 'Tarih', 'Coğrafya', 'İngilizce', 'Felsefe'];
+
+      function plDayNameTr(dateStr) {
+        if (!dateStr) return '';
+        const d = new Date(dateStr + 'T12:00:00');
+        if (isNaN(d.getTime())) return '';
+        return ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'][d.getDay()];
+      }
+      function plAddDays(dateStr, days) {
+        const d = new Date(dateStr + 'T12:00:00');
+        d.setDate(d.getDate() + days);
+        return fmtDateKey(d);
+      }
+      function plPayBadgeHtml(paid, fee) {
+        const p = Number(paid) || 0, f = Number(fee) || 0;
+        if (f <= 0) return '<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-bold">Ücretsiz</span>';
+        if (p >= f) return '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">Ödendi</span>';
+        if (p > 0) return '<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">Kısmi</span>';
+        return '<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 text-[10px] font-bold">Bekliyor</span>';
+      }
+      function plStatusBadgeHtml(status) {
+        if (status === 'planned') return '<span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-[10px] font-bold">Planlandı</span>';
+        if (status === 'cancelled') return '<span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 text-[10px] font-bold">İptal</span>';
+        return '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">Yapıldı</span>';
+      }
+      function getPlFilteredBase() {
+        const all = Array.isArray(state.privateLessons) ? state.privateLessons : [];
+        return all.filter(l => plMonthFilter === 'ALL' || String(l.date || '').slice(0, 7) === plMonthFilter);
+      }
+      function fmtMoneyTr(n) {
+        return `${(Number(n) || 0).toLocaleString('tr-TR')} ₺`;
+      }
+
+      function computePlStudentLedger(list) {
+        const stuByKey = new Map();
+        (state.students || []).forEach(s => { const k = String(s.name || '').trim().toLowerCase(); if (k) stuByKey.set(k, s); });
+        const map = new Map();
+        list.filter(l => l.status !== 'cancelled').forEach(l => {
+          const nm = String(l.studentName || '').trim(); if (!nm) return;
+          const k = nm.toLowerCase();
+          if (!map.has(k)) {
+            const stu = stuByKey.get(k);
+            map.set(k, {
+              key: k, name: stu ? stu.name : nm,
+              stuPhone: l.stuPhone || (stu ? (stu.stuPhone || '') : ''),
+              parentPhone: l.parentPhone || (stu ? (stu.phone || '') : ''),
+              count: 0, hours: 0, totalFee: 0, paid: 0, debt: 0, items: []
+            });
+          }
+          const e = map.get(k);
+          if (!e.stuPhone && l.stuPhone) e.stuPhone = l.stuPhone;
+          if (!e.parentPhone && l.parentPhone) e.parentPhone = l.parentPhone;
+          const f = Number(l.stuFee) || 0, p = Math.min(f, Math.max(0, Number(l.stuPaidAmount) || 0));
+          e.count += 1; e.hours += Number(l.durationHours) || 0;
+          e.totalFee += f; e.paid += p; e.debt += Math.max(0, f - p);
+          e.items.push(l);
+        });
+        return Array.from(map.values()).sort((a, b) => (b.debt - a.debt) || a.name.localeCompare(b.name, 'tr'));
+      }
+
+      function plGroupCounts(items, field) {
+        const m = new Map();
+        items.forEach(l => {
+          const key = String(l[field] || 'Belirtilmemiş').trim() || 'Belirtilmemiş';
+          if (!m.has(key)) m.set(key, { name: key, count: 0, hours: 0, stuFee: 0, tchFee: 0, tchPaid: 0 });
+          const g = m.get(key);
+          g.count += 1;
+          g.hours += Number(l.durationHours) || 0;
+          g.stuFee += Number(l.stuFee) || 0;
+          g.tchFee += Number(l.teacherFee) || 0;
+          g.tchPaid += Math.min(Number(l.teacherFee) || 0, Math.max(0, Number(l.teacherPaidAmount) || 0));
+        });
+        return Array.from(m.values()).sort((a, b) => b.count - a.count);
+      }
+
+      function computePlTeacherLedger(list) {
+        const map = new Map();
+        list.filter(l => l.status !== 'cancelled').forEach(l => {
+          const nm = String(l.teacherName || '').trim(); if (!nm) return;
+          const k = nm.toLowerCase();
+          if (!map.has(k)) {
+            map.set(k, {
+              key: k, name: nm, phone: l.teacherPhone || '',
+              count: 0, hours: 0, stuRevenue: 0, totalFee: 0, paid: 0, debt: 0, profit: 0, items: []
+            });
+          }
+          const e = map.get(k);
+          if (!e.phone && l.teacherPhone) e.phone = l.teacherPhone;
+          const sf = Number(l.stuFee) || 0;
+          const f = Number(l.teacherFee) || 0, p = Math.min(f, Math.max(0, Number(l.teacherPaidAmount) || 0));
+          e.count += 1; e.hours += Number(l.durationHours) || 0;
+          e.stuRevenue += sf;
+          e.totalFee += f; e.paid += p; e.debt += Math.max(0, f - p);
+          e.profit += (sf - f);
+          e.items.push(l);
+        });
+        return Array.from(map.values()).sort((a, b) => (b.debt - a.debt) || a.name.localeCompare(b.name, 'tr'));
+      }
+
+      function buildPlStudentWaMsg(entry, isParent) {
+        const unpaid = entry.items.filter(l => (Number(l.stuFee) || 0) > (Number(l.stuPaidAmount) || 0))
+          .sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')) || String(a.time || '').localeCompare(String(b.time || '')));
+        if (!unpaid.length) {
+          return isParent
+            ? `Merhaba Sayın Veli, öğrencimiz ${entry.name}'in tüm özel ders ödemeleri (${entry.count} ders, ${entry.hours} saat) tamamlanmıştır. Teşekkür ederiz. — MR Cafe & Lounge`
+            : `Merhaba ${entry.name}, aldığın tüm özel derslerin (${entry.count} ders, ${entry.hours} saat) ödemeleri tamamlanmıştır. Başarılar dileriz! — MR Cafe & Lounge`;
+        }
+        const lines = unpaid.map(l => {
+          const f = Number(l.stuFee) || 0, p = Number(l.stuPaidAmount) || 0, rem = Math.max(0, f - p);
+          return `• ${fmtDateTr(l.date)} ${plDayNameTr(l.date)} ${l.time || ''} · ${l.subject} (${l.teacherName}): Kalan ${fmtMoneyTr(rem)}${p > 0 ? ` (Alınan: ${fmtMoneyTr(p)} / Ücret: ${fmtMoneyTr(f)})` : ''}`;
+        });
+        const head = isParent
+          ? `Merhaba Sayın Veli, öğrencimiz ${entry.name}'in özel ders ödeme özeti aşağıdadır:`
+          : `Merhaba ${entry.name}, özel ders ödeme özetin aşağıdadır:`;
+        return `${head}\n\n${lines.join('\n')}\n\nToplam Kalan: ${fmtMoneyTr(entry.debt)}\nMR Cafe & Lounge`;
+      }
+
+      function buildPlTeacherWaMsg(entry) {
+        const sorted = entry.items.slice().sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')) || String(a.time || '').localeCompare(String(b.time || '')));
+        const lines = sorted.map(l => {
+          const f = Number(l.teacherFee) || 0, p = Number(l.teacherPaidAmount) || 0, rem = Math.max(0, f - p);
+          return `• ${fmtDateTr(l.date)} ${plDayNameTr(l.date)} ${l.time || ''} · ${l.studentName} (${l.subject}, ${l.durationHours} sa): ${fmtMoneyTr(f)}${rem > 0 ? ` [Kalan: ${fmtMoneyTr(rem)}]` : ' [Ödendi]'}`;
+        });
+        return `Merhaba ${entry.name}, özel ders hakediş özetiniz aşağıdadır:\n\n${lines.join('\n')}\n\nToplam Hakediş: ${fmtMoneyTr(entry.totalFee)}\nÖdenen: ${fmtMoneyTr(entry.paid)}\nKalan: ${fmtMoneyTr(entry.debt)}\nMR Cafe & Lounge`;
+      }
+
+      function openPrivateLessonModal(existing = null, isCopy = false, onDone = null) {
+        const isEdit = !!(existing && !isCopy);
+        const nowStr = fmtDateKey(new Date());
+        const d = existing || {
+          date: nowStr, time: '14:00', durationHours: 1,
+          subject: 'Matematik', teacherName: '', teacherPhone: '',
+          studentName: '', stuPhone: '', parentPhone: '',
+          stuFee: 2000, stuPaidAmount: 0, teacherFee: 800, teacherPaidAmount: 0,
+          status: 'done', note: ''
+        };
+        const stuOpts = (state.students || []).map(s => `<option value="${escapeHtml(s.name)}">`).join('');
+        const tchNames = Array.from(new Set((state.privateLessons || []).map(l => l.teacherName).filter(Boolean)));
+        const tchOpts = tchNames.map(n => `<option value="${escapeHtml(n)}">`).join('');
+        const subOpts = Array.from(new Set([...PL_DEFAULT_SUBJECTS, ...(state.privateLessons || []).map(l => l.subject).filter(Boolean)]))
+          .map(n => `<option value="${escapeHtml(n)}">`).join('');
+
+        openModal(isEdit ? 'Özel Ders Düzenle' : 'Yeni Özel Ders Ekle', `
+          <form id="plForm" class="space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Öğrenci Adı Soyadı *</label>
+                <input id="plFStuName" list="plStuList" required value="${escapeHtml(d.studentName || '')}" placeholder="Seç veya yaz..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
+                <datalist id="plStuList">${stuOpts}</datalist>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Öğretmen Adı *</label>
+                <input id="plFTchName" list="plTchList" required value="${escapeHtml(d.teacherName || '')}" placeholder="Örn: Mert Hoca" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
+                <datalist id="plTchList">${tchOpts}</datalist>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Öğrenci Tel</label>
+                <input id="plFStuPhone" type="tel" value="${escapeHtml(d.stuPhone || '')}" placeholder="05xx..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Veli Tel</label>
+                <input id="plFParentPhone" type="tel" value="${escapeHtml(d.parentPhone || '')}" placeholder="05xx..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Öğretmen Tel</label>
+                <input id="plFTchPhone" type="tel" value="${escapeHtml(d.teacherPhone || '')}" placeholder="05xx..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Tarih *</label>
+                <input id="plFDate" type="date" required value="${escapeHtml(d.date || nowStr)}" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Saat</label>
+                <input id="plFTime" type="time" value="${escapeHtml(d.time || '14:00')}" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Süre (Saat)</label>
+                <input id="plFDur" type="number" step="0.5" min="0.5" value="${Number(d.durationHours) || 1}" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Ders *</label>
+                <input id="plFSubj" list="plSubjList" required value="${escapeHtml(d.subject || '')}" placeholder="Matematik" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
+                <datalist id="plSubjList">${subOpts}</datalist>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 border border-slate-200 rounded-xl p-3">
+              <div class="space-y-2">
+                <div class="text-[11px] font-bold text-indigo-700">Öğrenci Tarafı (Gelir)</div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block text-[10px] text-slate-500 mb-0.5">Ders Ücreti (₺)</label>
+                    <input id="plFStuFee" type="number" min="0" value="${Number(d.stuFee) || 0}" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold bg-white" />
+                  </div>
+                  <div>
+                    <label class="block text-[10px] text-slate-500 mb-0.5 flex justify-between"><span>Alınan (₺)</span><button type="button" id="plFStuPayFull" class="text-emerald-700 font-bold hover:underline">Tamamı</button></label>
+                    <input id="plFStuPaid" type="number" min="0" value="${isCopy ? 0 : (Number(d.stuPaidAmount) || 0)}" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold bg-white" />
+                  </div>
+                </div>
+              </div>
+              <div class="space-y-2">
+                <div class="text-[11px] font-bold text-amber-700">Öğretmen Tarafı (Hakediş)</div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block text-[10px] text-slate-500 mb-0.5">Hakediş (₺)</label>
+                    <input id="plFTchFee" type="number" min="0" value="${Number(d.teacherFee) || 0}" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold bg-white" />
+                  </div>
+                  <div>
+                    <label class="block text-[10px] text-slate-500 mb-0.5 flex justify-between"><span>Ödenen (₺)</span><button type="button" id="plFTchPayFull" class="text-emerald-700 font-bold hover:underline">Tamamı</button></label>
+                    <input id="plFTchPaid" type="number" min="0" value="${isCopy ? 0 : (Number(d.teacherPaidAmount) || 0)}" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold bg-white" />
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div id="plFLiveCalc" class="text-[11px] font-semibold text-center text-slate-700 bg-indigo-50/70 border border-indigo-100 rounded-xl py-1.5 px-2"></div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Ders Durumu</label>
+                <select id="plFStatus" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+                  <option value="done" ${(d.status || 'done') === 'done' ? 'selected' : ''}>Yapıldı</option>
+                  <option value="planned" ${d.status === 'planned' ? 'selected' : ''}>Planlandı</option>
+                  <option value="cancelled" ${d.status === 'cancelled' ? 'selected' : ''}>İptal</option>
+                </select>
+              </div>
+              ${!isEdit ? `<div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Haftalık Tekrar</label>
+                <input id="plFRepeat" type="number" min="1" max="20" value="1" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
+              </div>` : ''}
+              <div class="${isEdit ? 'sm:col-span-2' : 'col-span-2 sm:col-span-1'}">
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Not</label>
+                <input id="plFNote" type="text" value="${escapeHtml(d.note || '')}" placeholder="Konu / not..." class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
+              </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-1">
+              <button type="button" id="plFCancel" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-semibold">İptal</button>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">${isEdit ? 'Güncelle' : 'Kaydet'}</button>
+            </div>
+          </form>`, 'max-w-2xl');
+
+        const updateCalc = () => {
+          const sf = Math.max(0, Number(document.getElementById('plFStuFee').value) || 0);
+          const sp = Math.max(0, Number(document.getElementById('plFStuPaid').value) || 0);
+          const tf = Math.max(0, Number(document.getElementById('plFTchFee').value) || 0);
+          const tp = Math.max(0, Number(document.getElementById('plFTchPaid').value) || 0);
+          document.getElementById('plFLiveCalc').textContent =
+            `Öğrenci Kalan: ${fmtMoneyTr(Math.max(0, sf - sp))} · Öğretmen Kalan: ${fmtMoneyTr(Math.max(0, tf - tp))} · Kurum Net Kâr: ${fmtMoneyTr(sf - tf)}`;
+        };
+        updateCalc();
+        ['plFStuFee', 'plFStuPaid', 'plFTchFee', 'plFTchPaid'].forEach(id => document.getElementById(id).addEventListener('input', updateCalc));
+        document.getElementById('plFStuPayFull').addEventListener('click', () => { document.getElementById('plFStuPaid').value = document.getElementById('plFStuFee').value; updateCalc(); });
+        document.getElementById('plFTchPayFull').addEventListener('click', () => { document.getElementById('plFTchPaid').value = document.getElementById('plFTchFee').value; updateCalc(); });
+        document.getElementById('plFStuName').addEventListener('change', e => {
+          const m = (state.students || []).find(s => s.name.trim().toLowerCase() === e.target.value.trim().toLowerCase());
+          if (m) {
+            if (m.stuPhone) document.getElementById('plFStuPhone').value = m.stuPhone;
+            if (m.phone) document.getElementById('plFParentPhone').value = m.phone;
+          }
+        });
+        document.getElementById('plFTchName').addEventListener('change', e => {
+          const m = (state.privateLessons || []).find(l => l.teacherName && l.teacherName.trim().toLowerCase() === e.target.value.trim().toLowerCase() && l.teacherPhone);
+          if (m && !document.getElementById('plFTchPhone').value) document.getElementById('plFTchPhone').value = m.teacherPhone;
+        });
+        document.getElementById('plFCancel').addEventListener('click', () => { closeModal(); if (onDone) onDone(); });
+        document.getElementById('plForm').addEventListener('submit', e => {
+          e.preventDefault();
+          if (!Array.isArray(state.privateLessons)) state.privateLessons = [];
+          const base = {
+            date: document.getElementById('plFDate').value,
+            time: document.getElementById('plFTime').value || '14:00',
+            durationHours: Math.max(0.5, Number(document.getElementById('plFDur').value) || 1),
+            subject: document.getElementById('plFSubj').value.trim(),
+            teacherName: document.getElementById('plFTchName').value.trim(),
+            teacherPhone: document.getElementById('plFTchPhone').value.trim(),
+            studentName: document.getElementById('plFStuName').value.trim(),
+            stuPhone: document.getElementById('plFStuPhone').value.trim(),
+            parentPhone: document.getElementById('plFParentPhone').value.trim(),
+            stuFee: Math.max(0, Number(document.getElementById('plFStuFee').value) || 0),
+            stuPaidAmount: Math.max(0, Number(document.getElementById('plFStuPaid').value) || 0),
+            teacherFee: Math.max(0, Number(document.getElementById('plFTchFee').value) || 0),
+            teacherPaidAmount: Math.max(0, Number(document.getElementById('plFTchPaid').value) || 0),
+            status: document.getElementById('plFStatus').value,
+            note: document.getElementById('plFNote').value.trim()
+          };
+          if (isEdit) {
+            const idx = state.privateLessons.findIndex(x => x.id === existing.id);
+            if (idx !== -1) state.privateLessons[idx] = { ...state.privateLessons[idx], ...base };
+            showToast('Özel ders güncellendi.');
+          } else {
+            const rep = Math.max(1, Math.min(20, parseInt(document.getElementById('plFRepeat')?.value, 10) || 1));
+            for (let i = 0; i < rep; i++) {
+              state.privateLessons.unshift({
+                id: uid('pl'),
+                ...base,
+                date: i === 0 ? base.date : plAddDays(base.date, i * 7),
+                stuPaidAmount: i === 0 ? base.stuPaidAmount : 0,
+                teacherPaidAmount: i === 0 ? base.teacherPaidAmount : 0,
+                status: i === 0 ? base.status : 'planned',
+                createdAt: Date.now()
+              });
+            }
+            showToast(rep > 1 ? `${rep} haftalık özel ders eklendi.` : 'Özel ders eklendi.');
+          }
+          saveState(); closeModal(); renderOzelDers();
+          if (onDone) onDone();
+        });
+      }
+
+      function openPlStudentDetailModal(stuKey) {
+        const entry = computePlStudentLedger(getPlFilteredBase()).find(x => x.key === stuKey);
+        if (!entry) return;
+        const rows = entry.items.slice().sort((a, b) => String(b.date || '').localeCompare(String(a.date || ''))).map(l => {
+          const f = Number(l.stuFee) || 0, p = Math.min(f, Number(l.stuPaidAmount) || 0), rem = Math.max(0, f - p);
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="py-2 px-2.5">
+                <div class="font-semibold text-slate-900">${fmtDateTr(l.date)} ${plDayNameTr(l.date)} · ${escapeHtml(l.time || '')}</div>
+                <div class="text-[10px] text-slate-500">${escapeHtml(l.subject)} · ${escapeHtml(l.teacherName)} · ${l.durationHours} sa</div>
+              </td>
+              <td class="py-2 px-2.5 whitespace-nowrap">
+                <div class="font-bold">${fmtMoneyTr(f)}</div>
+                <div class="text-[10px] text-slate-500">Alınan: ${fmtMoneyTr(p)} · Kalan: ${fmtMoneyTr(rem)}</div>
+              </td>
+              <td class="py-2 px-2.5 text-center">${plPayBadgeHtml(p, f)}</td>
+              <td class="py-2 px-2.5 text-right whitespace-nowrap space-x-1">
+                ${rem > 0 ? `<button type="button" data-plm-spay="${l.id}" class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">Ödendi</button>` : ''}
+                <button type="button" data-plm-edit="${l.id}" class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-bold">Düzenle</button>
+              </td>
+            </tr>`;
+        }).join('');
+        openModal(`${entry.name} · Özel Ders Hesabı`, `
+          <div class="space-y-3">
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="rounded-xl bg-slate-50 border border-slate-200 p-2"><div class="text-[10px] text-slate-500">Ders / Saat</div><div class="font-extrabold text-sm">${entry.count} / ${entry.hours} sa</div></div>
+              <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-2"><div class="text-[10px] text-emerald-700">Alınan / Toplam</div><div class="font-extrabold text-xs text-emerald-700 mt-0.5">${fmtMoneyTr(entry.paid)} / ${fmtMoneyTr(entry.totalFee)}</div></div>
+              <div class="rounded-xl ${entry.debt > 0 ? 'bg-rose-50 border-rose-200' : 'bg-emerald-50 border-emerald-200'} border p-2"><div class="text-[10px] ${entry.debt > 0 ? 'text-rose-700' : 'text-emerald-700'}">Kalan Borç</div><div class="font-extrabold text-sm ${entry.debt > 0 ? 'text-rose-700' : 'text-emerald-700'}">${fmtMoneyTr(entry.debt)}</div></div>
+            </div>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-[11px] font-bold text-slate-500">Branşlar:</span>
+              ${plGroupCounts(entry.items, 'subject').map(g => `<span class="px-2 py-0.5 rounded-full bg-indigo-50 border border-indigo-100 text-indigo-800 text-[11px] font-semibold">${escapeHtml(g.name)}: <b>${g.count}</b> ders (${g.hours} sa)</span>`).join('')}
+            </div>
+            <div class="flex items-center justify-end gap-1.5 flex-wrap">
+              <button type="button" id="plmStuWa" class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-[11px] font-bold">Öğrenci WA</button>
+              <button type="button" id="plmParWa" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 text-[11px] font-bold">Veli WA</button>
+              ${entry.debt > 0 ? `<button type="button" id="plmStuPayAll" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-[11px] font-bold">Tümünü Ödendi Yap</button>` : ''}
+            </div>
+            <div class="overflow-x-auto border border-slate-200 rounded-xl max-h-[50vh] overflow-y-auto">
+              <table class="w-full text-left text-xs"><tbody class="divide-y divide-slate-100">${rows}</tbody></table>
+            </div>
+          </div>`, 'max-w-2xl');
+        const body = document.getElementById('modalBody');
+        document.getElementById('plmStuWa')?.addEventListener('click', () => openWhatsAppModal(`${entry.name} · Özel Ders (Öğrenci)`, entry.stuPhone || entry.parentPhone, buildPlStudentWaMsg(entry, false)));
+        document.getElementById('plmParWa')?.addEventListener('click', () => openWhatsAppModal(`${entry.name} · Özel Ders (Veli)`, entry.parentPhone || entry.stuPhone, buildPlStudentWaMsg(entry, true)));
+        document.getElementById('plmStuPayAll')?.addEventListener('click', () => {
+          openConfirmModal('Tüm Borcu Ödendi Yap', `${entry.name} için kalan ${fmtMoneyTr(entry.debt)} ödendi olarak işaretlenecek.`, 'Onayla', () => {
+            entry.items.forEach(l => { l.stuPaidAmount = Number(l.stuFee) || 0; });
+            saveState(); renderOzelDers(); openPlStudentDetailModal(stuKey); showToast('Tüm ders ödemeleri tamamlandı.');
+          });
+        });
+        body.querySelectorAll('[data-plm-spay]').forEach(btn => btn.addEventListener('click', () => {
+          const l = (state.privateLessons || []).find(x => x.id === btn.getAttribute('data-plm-spay'));
+          if (l) { l.stuPaidAmount = Number(l.stuFee) || 0; saveState(); renderOzelDers(); openPlStudentDetailModal(stuKey); }
+        }));
+        body.querySelectorAll('[data-plm-edit]').forEach(btn => btn.addEventListener('click', () => {
+          const l = (state.privateLessons || []).find(x => x.id === btn.getAttribute('data-plm-edit'));
+          if (l) openPrivateLessonModal(l, false, () => openPlStudentDetailModal(stuKey));
+        }));
+      }
+
+      function openPlTeacherDetailModal(tchKey, selectedStu = 'ALL') {
+        const entry = computePlTeacherLedger(getPlFilteredBase()).find(x => x.key === tchKey);
+        if (!entry) return;
+        const stuGroups = plGroupCounts(entry.items, 'studentName');
+        const filteredItems = selectedStu === 'ALL'
+          ? entry.items
+          : entry.items.filter(l => String(l.studentName || '').trim().toLowerCase() === selectedStu.toLowerCase());
+        const fCount = filteredItems.length;
+        const fHours = filteredItems.reduce((s, l) => s + (Number(l.durationHours) || 0), 0);
+        const fStuRev = filteredItems.reduce((s, l) => s + (Number(l.stuFee) || 0), 0);
+        const fTchFee = filteredItems.reduce((s, l) => s + (Number(l.teacherFee) || 0), 0);
+        const fTchPaid = filteredItems.reduce((s, l) => s + Math.min(Number(l.teacherFee) || 0, Math.max(0, Number(l.teacherPaidAmount) || 0)), 0);
+        const fTchDebt = Math.max(0, fTchFee - fTchPaid);
+        const fProfit = fStuRev - fTchFee;
+
+        const rows = filteredItems.slice().sort((a, b) => String(b.date || '').localeCompare(String(a.date || ''))).map(l => {
+          const sf = Number(l.stuFee) || 0;
+          const f = Number(l.teacherFee) || 0, p = Math.min(f, Number(l.teacherPaidAmount) || 0), rem = Math.max(0, f - p);
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="py-2 px-2.5">
+                <div class="font-semibold text-slate-900">${fmtDateTr(l.date)} ${plDayNameTr(l.date)} · ${escapeHtml(l.time || '')}</div>
+                <div class="text-[10px] text-slate-500">${escapeHtml(l.studentName)} · ${escapeHtml(l.subject)} · ${l.durationHours} sa</div>
+              </td>
+              <td class="py-2 px-2.5 whitespace-nowrap">
+                <div class="font-bold">Hakediş: ${fmtMoneyTr(f)}</div>
+                <div class="text-[10px] text-slate-500">Ödenen: ${fmtMoneyTr(p)} · Alacak: ${fmtMoneyTr(rem)}</div>
+                <div class="text-[10px] text-purple-700 font-semibold">Kurum Kazancı: ${fmtMoneyTr(sf - f)}</div>
+              </td>
+              <td class="py-2 px-2.5 text-center">${plPayBadgeHtml(p, f)}</td>
+              <td class="py-2 px-2.5 text-right whitespace-nowrap space-x-1">
+                ${rem > 0 ? `<button type="button" data-plm-tpay="${l.id}" class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">Ödendi</button>` : ''}
+                <button type="button" data-plm-tedit="${l.id}" class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-bold">Düzenle</button>
+              </td>
+            </tr>`;
+        }).join('');
+
+        const stuBreakdownHtml = stuGroups.map(g => {
+          const isSel = selectedStu.toLowerCase() === g.name.toLowerCase();
+          return `<button type="button" data-plm-pickstu="${escapeHtml(g.name)}" class="px-2.5 py-1 rounded-xl border text-[11px] font-semibold transition ${isSel ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'}">${escapeHtml(g.name)}: <b>${g.count}</b> ders (${g.hours} sa) · Hakediş ${fmtMoneyTr(g.tchFee)} · Kazanç ${fmtMoneyTr(g.stuFee - g.tchFee)}</button>`;
+        }).join('');
+
+        openModal(`${entry.name} · Öğretmen Hesabı`, `
+          <div class="space-y-3">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+              <div class="rounded-xl bg-slate-50 border border-slate-200 p-2"><div class="text-[10px] text-slate-500">Ders / Saat</div><div class="font-extrabold text-sm">${fCount} / ${fHours} sa</div></div>
+              <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-2"><div class="text-[10px] text-emerald-700">Ödenen / Hakediş</div><div class="font-extrabold text-xs text-emerald-700 mt-0.5">${fmtMoneyTr(fTchPaid)} / ${fmtMoneyTr(fTchFee)}</div></div>
+              <div class="rounded-xl ${fTchDebt > 0 ? 'bg-amber-50 border-amber-200' : 'bg-emerald-50 border-emerald-200'} border p-2"><div class="text-[10px] ${fTchDebt > 0 ? 'text-amber-700' : 'text-emerald-700'}">Öğretmenin Alacağı</div><div class="font-extrabold text-sm ${fTchDebt > 0 ? 'text-amber-700' : 'text-emerald-700'}">${fmtMoneyTr(fTchDebt)}</div></div>
+              <div class="rounded-xl bg-purple-50 border border-purple-200 p-2"><div class="text-[10px] text-purple-700">Kurum Kazancı</div><div class="font-extrabold text-sm text-purple-700">${fmtMoneyTr(fProfit)}</div></div>
+            </div>
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <span class="text-[11px] font-bold text-slate-600">Öğrenciye Göre Filtrele:</span>
+                ${selectedStu !== 'ALL' ? `<button type="button" id="plmResetStu" class="text-[11px] font-bold text-indigo-600 hover:underline">Tüm Öğrencileri Göster</button>` : ''}
+              </div>
+              <div class="flex items-center gap-1.5 flex-wrap">${stuBreakdownHtml}</div>
+            </div>
+            <div class="flex items-center justify-end gap-1.5 flex-wrap">
+              <button type="button" id="plmTchWa" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 text-[11px] font-bold">Öğretmen WA</button>
+              ${entry.debt > 0 ? `<button type="button" id="plmTchPayAll" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-[11px] font-bold">Tümünü Ödendi Yap</button>` : ''}
+            </div>
+            <div class="overflow-x-auto border border-slate-200 rounded-xl max-h-[46vh] overflow-y-auto">
+              <table class="w-full text-left text-xs"><tbody class="divide-y divide-slate-100">${rows || '<tr><td class="py-4 text-center text-slate-400">Ders bulunamadı.</td></tr>'}</tbody></table>
+            </div>
+          </div>`, 'max-w-3xl');
+        const body = document.getElementById('modalBody');
+        document.getElementById('plmResetStu')?.addEventListener('click', () => openPlTeacherDetailModal(tchKey, 'ALL'));
+        body.querySelectorAll('[data-plm-pickstu]').forEach(btn => btn.addEventListener('click', () => openPlTeacherDetailModal(tchKey, btn.getAttribute('data-plm-pickstu'))));
+        document.getElementById('plmTchWa')?.addEventListener('click', () => openWhatsAppModal(`${entry.name} · Hakediş Özeti`, entry.phone, buildPlTeacherWaMsg(entry)));
+        document.getElementById('plmTchPayAll')?.addEventListener('click', () => {
+          openConfirmModal('Tüm Hakedişi Ödendi Yap', `${entry.name} için kalan ${fmtMoneyTr(entry.debt)} ödendi olarak işaretlenecek.`, 'Onayla', () => {
+            entry.items.forEach(l => { l.teacherPaidAmount = Number(l.teacherFee) || 0; });
+            saveState(); renderOzelDers(); openPlTeacherDetailModal(tchKey, selectedStu); showToast('Tüm öğretmen ödemeleri tamamlandı.');
+          });
+        });
+        body.querySelectorAll('[data-plm-tpay]').forEach(btn => btn.addEventListener('click', () => {
+          const l = (state.privateLessons || []).find(x => x.id === btn.getAttribute('data-plm-tpay'));
+          if (l) { l.teacherPaidAmount = Number(l.teacherFee) || 0; saveState(); renderOzelDers(); openPlTeacherDetailModal(tchKey, selectedStu); }
+        }));
+        body.querySelectorAll('[data-plm-tedit]').forEach(btn => btn.addEventListener('click', () => {
+          const l = (state.privateLessons || []).find(x => x.id === btn.getAttribute('data-plm-tedit'));
+          if (l) openPrivateLessonModal(l, false, () => openPlTeacherDetailModal(tchKey, selectedStu));
+        }));
+      }
+
+      function renderOzelDers() {
+        document.querySelectorAll('.plsub-btn').forEach(b => {
+          const act = b.getAttribute('data-plsub') === plSubTab;
+          b.classList.toggle('bg-indigo-600', act); b.classList.toggle('text-white', act);
+          b.classList.toggle('text-slate-600', !act); b.classList.toggle('hover:bg-slate-100', !act);
+        });
+        document.getElementById('plsub-list')?.classList.toggle('hidden', plSubTab !== 'list');
+        document.getElementById('plsub-stu')?.classList.toggle('hidden', plSubTab !== 'stu');
+        document.getElementById('plsub-tch')?.classList.toggle('hidden', plSubTab !== 'tch');
+
+        const all = Array.isArray(state.privateLessons) ? state.privateLessons : [];
+        const months = Array.from(new Set(all.map(l => String(l.date || '').slice(0, 7)).filter(Boolean))).sort().reverse();
+        const mSel = document.getElementById('plMonthFilter');
+        if (mSel) {
+          mSel.innerHTML = `<option value="ALL">Tüm Aylar</option>` + months.map(m => `<option value="${m}" ${m === plMonthFilter ? 'selected' : ''}>${m}</option>`).join('');
+        }
+        const base = getPlFilteredBase();
+        const active = base.filter(l => l.status !== 'cancelled');
+        const totRev = active.reduce((s, l) => s + (Number(l.stuFee) || 0), 0);
+        const totCol = active.reduce((s, l) => s + Math.min(Number(l.stuFee) || 0, Math.max(0, Number(l.stuPaidAmount) || 0)), 0);
+        const totTch = active.reduce((s, l) => s + (Number(l.teacherFee) || 0), 0);
+        const totTchPaid = active.reduce((s, l) => s + Math.min(Number(l.teacherFee) || 0, Math.max(0, Number(l.teacherPaidAmount) || 0)), 0);
+        const totHrs = active.reduce((s, l) => s + (Number(l.durationHours) || 0), 0);
+
+        document.getElementById('plKpiRevenue').textContent = fmtMoneyTr(totRev);
+        document.getElementById('plKpiCountMeta').textContent = `${active.length} ders · ${totHrs} saat`;
+        document.getElementById('plKpiCollected').textContent = fmtMoneyTr(totCol);
+        document.getElementById('plKpiStuDebt').textContent = fmtMoneyTr(Math.max(0, totRev - totCol));
+        document.getElementById('plKpiTchDebt').textContent = fmtMoneyTr(Math.max(0, totTch - totTchPaid));
+        document.getElementById('plKpiTchPaidMeta').textContent = `Ödenen: ${fmtMoneyTr(totTchPaid)}`;
+        document.getElementById('plKpiProfit').textContent = fmtMoneyTr(totRev - totTch);
+        document.getElementById('plKpiTchTotalMeta').textContent = `Toplam Hakediş: ${fmtMoneyTr(totTch)}`;
+
+        // Tab 1: Ders Kayıtları
+        const ql = plListSearch.trim().toLowerCase();
+        const rowsList = base.filter(l => {
+          if (plStatusFilter !== 'ALL' && l.status !== plStatusFilter) return false;
+          if (ql && !`${l.studentName} ${l.teacherName} ${l.subject} ${l.note || ''}`.toLowerCase().includes(ql)) return false;
+          return true;
+        }).sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')) || String(b.time || '').localeCompare(String(a.time || '')));
+
+        document.getElementById('plListTableBody').innerHTML = rowsList.length ? rowsList.map(l => {
+          const sf = Number(l.stuFee) || 0, sp = Math.min(sf, Math.max(0, Number(l.stuPaidAmount) || 0));
+          const tf = Number(l.teacherFee) || 0, tp = Math.min(tf, Math.max(0, Number(l.teacherPaidAmount) || 0));
+          return `
+            <tr class="hover:bg-slate-50 ${l.status === 'cancelled' ? 'opacity-50 line-through' : ''}">
+              <td class="py-2.5 px-3 whitespace-nowrap">
+                <div class="font-bold text-slate-900">${fmtDateTr(l.date)} <span class="text-slate-400 font-semibold">${plDayNameTr(l.date)}</span></div>
+                <div class="text-[11px] text-slate-500">${escapeHtml(l.time || '')} · ${l.durationHours} sa</div>
+              </td>
+              <td class="py-2.5 px-3 font-semibold text-slate-900">${escapeHtml(l.studentName)}</td>
+              <td class="py-2.5 px-3">
+                <div class="font-semibold text-indigo-800">${escapeHtml(l.subject)}</div>
+                <div class="text-[11px] text-slate-500">${escapeHtml(l.teacherName)}</div>
+              </td>
+              <td class="py-2.5 px-3 whitespace-nowrap">
+                <div class="flex items-center gap-1.5"><span class="font-bold">${fmtMoneyTr(sf)}</span>${plPayBadgeHtml(sp, sf)}</div>
+                <div class="text-[10px] text-slate-500">Alınan: ${fmtMoneyTr(sp)}${sf - sp > 0 ? ` · Kalan: ${fmtMoneyTr(sf - sp)}` : ''}</div>
+              </td>
+              <td class="py-2.5 px-3 whitespace-nowrap">
+                <div class="flex items-center gap-1.5"><span class="font-bold">${fmtMoneyTr(tf)}</span>${plPayBadgeHtml(tp, tf)}</div>
+                <div class="text-[10px] text-slate-500">Ödenen: ${fmtMoneyTr(tp)}${tf - tp > 0 ? ` · Kalan: ${fmtMoneyTr(tf - tp)}` : ''}</div>
+              </td>
+              <td class="py-2.5 px-3 text-center">${plStatusBadgeHtml(l.status)}</td>
+              <td class="py-2.5 px-3 text-right whitespace-nowrap space-x-1">
+                <button type="button" data-pl-edit="${l.id}" class="px-2 py-1 rounded bg-indigo-50 text-indigo-700 font-bold text-[11px]">Düzenle</button>
+                <button type="button" data-pl-copy="${l.id}" class="px-2 py-1 rounded bg-slate-100 text-slate-700 font-bold text-[11px]">Kopyala</button>
+                <button type="button" data-pl-del="${l.id}" class="px-2 py-1 rounded bg-rose-50 text-rose-700 font-bold text-[11px]">×</button>
+              </td>
+            </tr>`;
+        }).join('') : '<tr><td colspan="7" class="py-8 text-center text-xs text-slate-400">Henüz özel ders kaydı yok. "+ Yeni Özel Ders" ile başlayın.</td></tr>';
+
+        // Tab 2: Öğrenci Hesabı
+        const qs = plStuSearch.trim().toLowerCase();
+        const stuLedger = computePlStudentLedger(base).filter(x => {
+          if (plStuOnlyDebt && x.debt <= 0) return false;
+          if (qs && !x.name.toLowerCase().includes(qs)) return false;
+          return true;
+        });
+        document.getElementById('plStuTableBody').innerHTML = stuLedger.length ? stuLedger.map(x => `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-3 font-semibold text-slate-900">${escapeHtml(x.name)}</td>
+            <td class="py-2.5 px-3 text-center font-semibold text-slate-700">${x.count} / ${x.hours} sa</td>
+            <td class="py-2.5 px-3 text-right font-bold tabular-nums">${fmtMoneyTr(x.totalFee)}</td>
+            <td class="py-2.5 px-3 text-right font-bold text-emerald-700 tabular-nums">${fmtMoneyTr(x.paid)}</td>
+            <td class="py-2.5 px-3 text-right font-extrabold tabular-nums ${x.debt > 0 ? 'text-rose-600' : 'text-emerald-600'}">${fmtMoneyTr(x.debt)}</td>
+            <td class="py-2.5 px-3 text-right space-x-1 whitespace-nowrap">
+              <button type="button" data-pl-sdetail="${escapeHtml(x.key)}" class="px-2 py-1 rounded-lg bg-indigo-50 text-indigo-700 font-bold text-[11px]">Detay</button>
+              <button type="button" data-pl-swastu="${escapeHtml(x.key)}" class="px-2 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-bold text-[11px]">Öğrenci WA</button>
+              <button type="button" data-pl-swapar="${escapeHtml(x.key)}" class="px-2 py-1 rounded-lg bg-amber-100 text-amber-800 font-bold text-[11px]">Veli WA</button>
+            </td>
+          </tr>`).join('') : '<tr><td colspan="6" class="py-8 text-center text-xs text-slate-400">Kayıt bulunamadı.</td></tr>';
+
+        // Tab 3: Öğretmen Hesabı
+        const qt = plTchSearch.trim().toLowerCase();
+        const tchLedger = computePlTeacherLedger(base).filter(x => {
+          if (plTchOnlyDebt && x.debt <= 0) return false;
+          if (qt && !x.name.toLowerCase().includes(qt)) return false;
+          return true;
+        });
+        document.getElementById('plTchTableBody').innerHTML = tchLedger.length ? tchLedger.map(x => `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-3 font-semibold text-slate-900">${escapeHtml(x.name)}</td>
+            <td class="py-2.5 px-3 text-center font-semibold text-slate-700">${x.count} / ${x.hours} sa</td>
+            <td class="py-2.5 px-3 text-right font-bold tabular-nums">${fmtMoneyTr(x.totalFee)}</td>
+            <td class="py-2.5 px-3 text-right font-bold text-emerald-700 tabular-nums">${fmtMoneyTr(x.paid)}</td>
+            <td class="py-2.5 px-3 text-right font-extrabold tabular-nums ${x.debt > 0 ? 'text-amber-600' : 'text-emerald-600'}">${fmtMoneyTr(x.debt)}</td>
+            <td class="py-2.5 px-3 text-right font-extrabold tabular-nums text-purple-700">${fmtMoneyTr(x.profit)}</td>
+            <td class="py-2.5 px-3 text-right space-x-1 whitespace-nowrap">
+              <button type="button" data-pl-tdetail="${escapeHtml(x.key)}" class="px-2 py-1 rounded-lg bg-indigo-50 text-indigo-700 font-bold text-[11px]">Detay</button>
+              <button type="button" data-pl-twatch="${escapeHtml(x.key)}" class="px-2 py-1 rounded-lg bg-amber-100 text-amber-800 font-bold text-[11px]">Öğretmen WA</button>
+            </td>
+          </tr>`).join('') : '<tr><td colspan="7" class="py-8 text-center text-xs text-slate-400">Kayıt bulunamadı.</td></tr>';
       }
 
       function switchTab(tab) {
@@ -3010,6 +3724,7 @@
         else if (currentTab === 'ogrenciler') renderOgrenciler();
         else if (currentTab === 'raporlar') renderRaporlar();
         else if (currentTab === 'denemeler') renderDenemeler();
+        else if (currentTab === 'ozelders') renderOzelDers();
         else if (currentTab === 'ayarlar') renderAyarlar();
         if (window.lucide) lucide.createIcons();
       }
@@ -3175,6 +3890,24 @@
         });
         document.getElementById('btnOpenQrSim').addEventListener('click', () => openQrSimulatorModal(Number(document.getElementById('qrPreviewDesk').value || 4)));
         document.getElementById('btnNewExam').addEventListener('click', openNewExamModal);
+        document.getElementById('btnNewPrivateLesson').addEventListener('click', () => openPrivateLessonModal(null, false));
+        document.getElementById('plMonthFilter').addEventListener('change', e => { plMonthFilter = e.target.value; renderOzelDers(); });
+        document.getElementById('plStatusFilter').addEventListener('change', e => { plStatusFilter = e.target.value; renderOzelDers(); });
+        document.getElementById('plListSearch').addEventListener('input', e => { plListSearch = e.target.value; renderOzelDers(); });
+        document.getElementById('plStuSearch').addEventListener('input', e => { plStuSearch = e.target.value; renderOzelDers(); });
+        document.getElementById('plStuOnlyDebt').addEventListener('change', e => { plStuOnlyDebt = e.target.checked; renderOzelDers(); });
+        document.getElementById('plTchSearch').addEventListener('input', e => { plTchSearch = e.target.value; renderOzelDers(); });
+        document.getElementById('plTchOnlyDebt').addEventListener('change', e => { plTchOnlyDebt = e.target.checked; renderOzelDers(); });
+        document.getElementById('btnExportPlCsv').addEventListener('click', () => {
+          const rows = [['Tarih','Gun','Saat','Sure_Saat','Ogrenci','Ders','Ogretmen','Durum','Ogrenci_Ucret','Ogrenci_Alinan','Ogrenci_Kalan','Ogretmen_Hakedis','Ogretmen_Odenen','Ogretmen_Kalan','Net_Kar','Not']];
+          getPlFilteredBase().forEach(l => {
+            const sf = Number(l.stuFee) || 0, sp = Math.min(sf, Number(l.stuPaidAmount) || 0);
+            const tf = Number(l.teacherFee) || 0, tp = Math.min(tf, Number(l.teacherPaidAmount) || 0);
+            rows.push([fmtDateTr(l.date), plDayNameTr(l.date), l.time || '', l.durationHours || 1, `"${l.studentName}"`, `"${l.subject}"`, `"${l.teacherName}"`, l.status, sf, sp, Math.max(0, sf - sp), tf, tp, Math.max(0, tf - tp), sf - tf, `"${(l.note || '').replace(/"/g, "'")}"`]);
+          });
+          downloadBlob('\uFEFF' + rows.map(r => r.join(';')).join('\n'), `ozel_ders_muhasebe_${fmtDateKey(new Date())}.csv`, 'text/csv;charset=utf-8');
+          showToast('Özel ders CSV indirildi.');
+        });
         document.getElementById('examSortSelect').addEventListener('change', e => { examSortMode = e.target.value; renderDenemeler(); });
         document.getElementById('exAccSearch').addEventListener('input', e => { examAccSearch = e.target.value; renderDenemeler(); });
         document.getElementById('exAccOnlyDebt').addEventListener('change', e => { examAccOnlyDebt = e.target.checked; renderDenemeler(); });
@@ -3324,6 +4057,33 @@
           } else if (t.hasAttribute('data-debt-wa-parent')) {
             const x = computeStudentExamLedger().find(i => i.key === t.getAttribute('data-debt-wa-parent'));
             if (x) openWhatsAppModal(`${x.name} · Veli Borç`, x.parentPhone || x.fallbackPhone, buildDebtMessage(x, true));
+          } else if (t.hasAttribute('data-plsub')) {
+            plSubTab = t.getAttribute('data-plsub'); renderOzelDers();
+          } else if (t.hasAttribute('data-pl-edit')) {
+            const l = (state.privateLessons || []).find(x => x.id === t.getAttribute('data-pl-edit'));
+            if (l) openPrivateLessonModal(l, false);
+          } else if (t.hasAttribute('data-pl-copy')) {
+            const l = (state.privateLessons || []).find(x => x.id === t.getAttribute('data-pl-copy'));
+            if (l) openPrivateLessonModal(l, true);
+          } else if (t.hasAttribute('data-pl-del')) {
+            const id = t.getAttribute('data-pl-del');
+            openConfirmModal('Özel Dersi Sil', 'Bu özel ders kaydı silinecek.', 'Sil', () => {
+              state.privateLessons = (state.privateLessons || []).filter(x => x.id !== id);
+              saveState(); renderOzelDers(); showToast('Kayıt silindi.');
+            });
+          } else if (t.hasAttribute('data-pl-sdetail')) {
+            openPlStudentDetailModal(t.getAttribute('data-pl-sdetail'));
+          } else if (t.hasAttribute('data-pl-swastu')) {
+            const x = computePlStudentLedger(getPlFilteredBase()).find(i => i.key === t.getAttribute('data-pl-swastu'));
+            if (x) openWhatsAppModal(`${x.name} · Özel Ders (Öğrenci)`, x.stuPhone || x.parentPhone, buildPlStudentWaMsg(x, false));
+          } else if (t.hasAttribute('data-pl-swapar')) {
+            const x = computePlStudentLedger(getPlFilteredBase()).find(i => i.key === t.getAttribute('data-pl-swapar'));
+            if (x) openWhatsAppModal(`${x.name} · Özel Ders (Veli)`, x.parentPhone || x.stuPhone, buildPlStudentWaMsg(x, true));
+          } else if (t.hasAttribute('data-pl-tdetail')) {
+            openPlTeacherDetailModal(t.getAttribute('data-pl-tdetail'));
+          } else if (t.hasAttribute('data-pl-twatch')) {
+            const x = computePlTeacherLedger(getPlFilteredBase()).find(i => i.key === t.getAttribute('data-pl-twatch'));
+            if (x) openWhatsAppModal(`${x.name} · Hakediş Özeti`, x.phone, buildPlTeacherWaMsg(x));
           } else if (t.hasAttribute('data-ep-del')) {
             const ex = state.exams.find(x => x.id === selectedExamId);
             if (ex) { ex.participants = ex.participants.filter(x => x.id !== t.getAttribute('data-ep-del')); saveState(); renderDenemeler(); }
